@@ -7,6 +7,7 @@ import { ScrollProgressBar } from "@/components/layout/scroll-progress-bar";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { BrandSchema } from "@/components/layout/brand-schema";
 import { AdSenseScript } from "@/components/layout/adsense-script";
+import { GoogleTagManager } from "@/components/layout/google-tag-manager";
 import { GlobalErrorHandler } from "@/components/layout/global-error-handler";
 
 const inter = Inter({
@@ -113,6 +114,7 @@ export default function RootLayout({
       <head>
         <BrandSchema />
         <AdSenseScript />
+        <GoogleTagManager />
       </head>
       <body className="font-sans antialiased flex flex-col min-h-screen">
         <GlobalErrorHandler />
