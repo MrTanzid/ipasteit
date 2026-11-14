@@ -54,6 +54,7 @@ curl -sSL https://ipasteit.bond/raw/{slug}
 - DMCA Notice: https://ipasteit.bond/dmca
 - About Us: https://ipasteit.bond/about
 - Contact Directory: https://ipasteit.bond/contact
+- Support Email: support@ipasteit.bond
 
 ## Engineering Articles
 - [Zero-Knowledge Paste Sharing Architecture](https://ipasteit.bond/blog/zero-knowledge-paste-sharing-architecture): Deep dive into WebCrypto AES-GCM-256 and Argon2id key derivation.

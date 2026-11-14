@@ -58,7 +58,7 @@ For password-protected pastes, cryptographic key derivation occurs entirely clie
           heading: "6. Data Security & Incident Contact",
           body: `All external and internal network communication enforces Transport Layer Security (TLS 1.3) with mandatory HTTP Strict Transport Security (HSTS).
 
-Privacy Inquiries & Data Protection Contact: privacy@ipasteit.bond`,
+Privacy Inquiries & Data Protection Contact: support@ipasteit.bond`,
         },
       ]}
     />

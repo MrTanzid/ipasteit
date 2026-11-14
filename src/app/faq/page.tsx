@@ -54,7 +54,7 @@ const faqItems = [
   {
     question: "How do I report malicious, phishing, or copyrighted content?",
     answer:
-      "We take security and copyright very seriously. You can report abusive pastes immediately using our web reporting form at /report, email abuse@ipasteit.bond for security violations, or email copyright@ipasteit.bond for DMCA takedowns.",
+      "We take security, copyright, and user support very seriously. You can report abusive pastes immediately using our web reporting form at /report, email support@ipasteit.bond for general assistance, or email copyright@ipasteit.bond for DMCA takedowns.",
   },
 ];
 

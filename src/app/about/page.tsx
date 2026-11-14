@@ -47,7 +47,7 @@ We built IPasteIt to restore the web scratchpad to what it was always meant to b
           heading: "4. Infrastructure Operations & Contact",
           body: `IPasteIt is operated by IPasteIt Systems Inc. We maintain an open status dashboard and 99.99% operational uptime. 
 
-General Inquiries: team@ipasteit.bond
+General Inquiries & Support: support@ipasteit.bond
 Headquarters: 548 Market St, Suite 49201, San Francisco, CA 94104`,
         },
       ]}

@@ -25,7 +25,7 @@ export default function ContactPage() {
       "@type": "Organization",
       "name": "IPasteIt Systems Inc.",
       "url": "https://ipasteit.bond",
-      "email": "team@ipasteit.bond",
+      "email": "support@ipasteit.bond",
       "contactPoint": [
         {
           "@type": "ContactPoint",
@@ -65,8 +65,8 @@ export default function ContactPage() {
             heading: "1. Dedicated Channel Routing",
             body: `To ensure your inquiry reaches the correct engineering or legal lead, please use our dedicated routing channels:
 
-• General Inquiries & Feedback: team@ipasteit.bond (SLA: 24 business hours)
-• Technical & Enterprise Support: support@ipasteit.bond (SLA: 12 business hours)
+• General Support & Feedback: support@ipasteit.bond (SLA: 24 business hours)
+• Technical & Enterprise Inquiries: support@ipasteit.bond (SLA: 12 business hours)
 • Abuse, Phishing & Malware Reports: abuse@ipasteit.bond (SLA: < 4 hours, 24/7 coverage)
 • Security Disclosures & PGP Reports: security@ipasteit.bond (SLA: < 12 hours)
 • DMCA & Copyright Claims: copyright@ipasteit.bond (SLA: 24 business hours)`,

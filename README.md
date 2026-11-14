@@ -31,3 +31,7 @@ npm run dev
 # Build for production
 npm run build
 ```
+
+## Support
+For technical inquiries, bug reports, and assistance: `support@ipasteit.bond`.
+

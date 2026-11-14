@@ -85,7 +85,8 @@ Built on CodeMirror 6 with tree-sitter grammars supporting syntax highlighting f
 - Contact Operations: https://ipasteit.bond/contact
 
 ## 5. Security & Verification
-- Contact Email: security@ipasteit.bond
+- Support & Operations: support@ipasteit.bond
+- Security Disclosures: security@ipasteit.bond
 - Abuse Desk: abuse@ipasteit.bond
 - Encryption: AES-256-GCM + Argon2id / PBKDF2 WebCrypto
 - Status: Operational (99.99% edge uptime)
