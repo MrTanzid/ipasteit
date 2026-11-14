@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Building Zero-Knowledge Paste Sharing | PasteBin Engineering</title>
+<!-- Fonts & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-tertiary-fixed-variant": "#005320",
+            "on-primary-container": "#eeefff",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#2563eb",
+            "surface-container-high": "#e2e8f8",
+            "primary-fixed": "#dbe1ff",
+            "background": "#f9f9ff",
+            "secondary-fixed": "#dce2f7",
+            "on-surface-variant": "#434655",
+            "error-container": "#ffdad6",
+            "on-surface": "#151c27",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#62df7d",
+            "surface-bright": "#f9f9ff",
+            "on-secondary": "#ffffff",
+            "primary": "#004ac6",
+            "secondary": "#575e70",
+            "on-secondary-container": "#5c6274",
+            "secondary-container": "#d9dff5",
+            "surface": "#f9f9ff",
+            "tertiary-container": "#007f36",
+            "outline-variant": "#c3c6d7",
+            "on-background": "#151c27",
+            "secondary-fixed-dim": "#c0c6db",
+            "outline": "#737686",
+            "surface-variant": "#dce2f3",
+            "surface-dim": "#d3daea",
+            "primary-fixed-dim": "#b4c5ff",
+            "tertiary": "#006329",
+            "on-secondary-fixed": "#141b2b",
+            "surface-container": "#e7eefe",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#00174b",
+            "surface-container-low": "#f0f3ff",
+            "on-tertiary-fixed": "#002109",
+            "tertiary-fixed": "#7ffc97",
+            "on-primary-fixed-variant": "#003ea8",
+            "inverse-primary": "#b4c5ff",
+            "surface-tint": "#0053db",
+            "inverse-on-surface": "#ebf1ff",
+            "inverse-surface": "#2a313d",
+            "on-primary": "#ffffff",
+            "on-tertiary-container": "#c7ffca",
+            "on-secondary-fixed-variant": "#404758",
+            "surface-container-highest": "#dce2f3",
+            "on-error-container": "#93000a"
+          },
+          borderRadius: {
+            DEFAULT: "0.125rem",
+            lg: "0.25rem",
+            xl: "0.5rem",
+            full: "0.75rem"
+          },
+          spacing: {
+            "space-md": "0.75rem",
+            "gutter-lg": "1.5rem",
+            "margin-lg": "2rem",
+            "space-xl": "1.5rem",
+            "margin-md": "1.5rem",
+            "gutter": "1rem",
+            "gutter-sm": "0.75rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1rem",
+            "margin": "1rem",
+            "space-xs": "0.25rem"
+          },
+          fontFamily: {
+            "headline-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "code-sm": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "code-lg": ["JetBrains Mono"],
+            "label-mono": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          fontSize: {
+            "headline-lg-mobile": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "headline-md": ["20px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "600" }],
+            "code-md": ["13px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "headline-sm": ["16px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "code-sm": ["11px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "400" }],
+            "body-md": ["13px", { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" }],
+            "code-lg": ["14px", { lineHeight: "22px", letterSpacing: "0em", fontWeight: "400" }],
+            "label-mono": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "500" }],
+            "headline-lg": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "600" }],
+            "body-sm": ["12px", { lineHeight: "16px", letterSpacing: "0em", fontWeight: "400" }],
+            "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "500" }],
+            "body-lg": ["15px", { lineHeight: "24px", letterSpacing: "-0.005em", fontWeight: "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    ::selection {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col font-body-md text-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- ================= SHARED COMPONENT: TopNavBar ================= -->
+<!-- Active state mapped strictly to 'Blog' based on destination intent -->
+<header class="w-full px-space-lg md:px-margin-lg h-12 flex items-center justify-between border-b border-outline-variant sticky top-0 z-50 bg-surface-container-lowest">
+<!-- Brand Anchor -->
+<div class="flex items-center space-x-space-lg">
+<a class="flex items-center gap-space-xs text-headline-sm font-headline-sm font-bold text-on-surface tracking-tight group" href="/">
+<span class="w-2.5 h-2.5 bg-primary-container inline-block rounded-none mr-1"></span>
+        PasteBin
+      </a>
+<span class="hidden sm:inline-block text-outline-variant font-label-mono text-label-mono">/</span>
+<span class="hidden sm:inline-block font-label-mono text-label-mono text-on-surface-variant bg-surface-container-low px-1.5 py-0.5 border border-outline-variant">sys.prod.v2</span>
+</div>
+<!-- Navigation Cluster -->
+<nav class="hidden md:flex items-center space-x-space-lg font-label-md text-label-md">
+<a class="text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="/create">Create Paste</a>
+<a class="text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="/explore">Explore</a>
+<a class="text-primary font-semibold border-b-2 border-primary pb-1" href="/blog">Blog</a>
+<a class="text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="/docs">Docs</a>
+</nav>
+<!-- Trailing Actions Cluster -->
+<div class="flex items-center space-x-space-sm font-label-md text-label-md">
+<button aria-label="Toggle theme" class="p-1.5 text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 rounded">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<div class="h-4 w-px bg-outline-variant mx-1"></div>
+<a class="px-space-md py-1 text-on-surface hover:bg-surface-container-low border border-outline-variant rounded transition-colors duration-150 active:scale-[0.99]" href="/login">
+        Log In
+      </a>
+<a class="px-space-md py-1 bg-primary text-on-primary hover:bg-primary-container rounded transition-colors duration-150 active:scale-[0.99] font-medium" href="/signup">
+        Sign Up
+      </a>
+</div>
+</header>
+<!-- ================= SYSTEM TELEMETRY SUB-HEADER ================= -->
+<aside class="w-full bg-surface-container-lowest border-b border-outline-variant px-space-lg md:px-margin-lg py-1.5 overflow-x-auto whitespace-nowrap text-on-surface-variant">
+<div class="flex items-center space-x-space-md font-label-mono text-label-mono">
+<span class="inline-flex items-center text-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary mr-1.5 animate-pulse"></span>
+        route: editorial / engineering_blog / zero-knowledge-architecture
+      </span>
+<span class="text-outline-variant">|</span>
+<span>SPEC: RFC-9106</span>
+<span class="text-outline-variant">|</span>
+<span>HASH: blake3:e8a21f7c...</span>
+<span class="text-outline-variant">|</span>
+<span>PUBLISHED: MAY 14, 2025</span>
+<span class="text-outline-variant">|</span>
+<span class="text-primary font-medium">READ_TIME: 9 MIN</span>
+</div>
+</aside>
+<!-- ================= MAIN THREE-COLUMN WORKSPACE CANVAS ================= -->
+<main class="w-full max-w-[1440px] mx-auto px-space-md md:px-margin-lg py-space-xl flex-grow">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- ================= LEFT COLUMN: Metadata, Git context & TOC ================= -->
+<section class="lg:col-span-3 space-y-space-lg lg:sticky lg:top-16">
+<!-- Back Navigation Button -->
+<a class="inline-flex items-center space-x-1.5 text-label-md font-label-md text-on-surface-variant hover:text-primary transition-colors py-1 px-2 border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low rounded" href="/blog">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+<span>Back to Blog Index (/blog)</span>
+</a>
+<!-- Article Audit & Peer Review Rail -->
+<div class="border border-outline-variant bg-surface-container-lowest p-space-md space-y-space-sm">
+<div class="text-label-mono font-label-mono text-on-surface-variant border-b border-outline-variant pb-1 flex justify-between items-center">
+<span>COMMIT_PROVENANCE</span>
+<span class="text-tertiary">v1.2</span>
+</div>
+<div class="space-y-1.5 font-label-md text-label-md">
+<div>
+<span class="text-outline text-label-mono font-label-mono block text-code-sm">AUTHOR</span>
+<span class="font-medium text-on-surface">@alexdev</span>
+<span class="text-on-surface-variant block text-body-sm">Principal Cryptography Eng</span>
+</div>
+<div class="pt-1 border-t border-outline-variant">
+<span class="text-outline text-label-mono font-label-mono block text-code-sm">REVIEWED_BY</span>
+<span class="font-medium text-on-surface">@marcus_infra</span>
+<span class="text-on-surface-variant block text-body-sm">SecOps Lead</span>
+</div>
+<div class="pt-1 border-t border-outline-variant flex items-center justify-between text-code-sm font-label-mono">
+<span class="text-outline">GIT_REVISION</span>
+<span class="text-primary bg-surface-container-low px-1 border border-outline-variant">a94c8e1</span>
+</div>
+</div>
+</div>
+<!-- Ecosystem Tags -->
+<div class="space-y-1">
+<span class="text-label-mono font-label-mono text-outline block">RELEVANT_TOPICS</span>
+<div class="flex flex-wrap gap-1">
+<span class="px-1.5 py-0.5 border border-outline-variant bg-surface-container-low text-on-surface-variant font-label-mono text-label-mono">#cryptography</span>
+<span class="px-1.5 py-0.5 border border-outline-variant bg-surface-container-low text-on-surface-variant font-label-mono text-label-mono">#webassembly</span>
+<span class="px-1.5 py-0.5 border border-outline-variant bg-surface-container-low text-on-surface-variant font-label-mono text-label-mono">#argon2id</span>
+<span class="px-1.5 py-0.5 border border-outline-variant bg-surface-container-low text-on-surface-variant font-label-mono text-label-mono">#security</span>
+<span class="px-1.5 py-0.5 border border-outline-variant bg-surface-container-low text-on-surface-variant font-label-mono text-label-mono">#zero-knowledge</span>
+</div>
+</div>
+<!-- Sticky Table of Contents -->
+<nav class="border border-outline-variant bg-surface-container-lowest p-space-md space-y-2">
+<div class="flex items-center justify-between border-b border-outline-variant pb-1.5">
+<span class="font-label-mono text-label-mono text-on-surface-variant">TABLE_OF_CONTENTS</span>
+<span class="font-label-mono text-code-sm text-outline">6 ITEMS</span>
+</div>
+<ol class="space-y-1 text-label-md font-label-md text-on-surface-variant">
+<li>
+<a class="block py-1 px-1.5 border-l-2 border-primary bg-surface-container-low text-primary font-medium hover:text-primary transition-colors" href="#threat-model">
+                1. Threat Model & Guarantee
+              </a>
+</li>
+<li>
+<a class="block py-1 px-1.5 border-l-2 border-transparent hover:border-outline-variant hover:text-on-surface transition-colors" href="#wasm-argon2id">
+                2. Client-Side WASM Argon2id
+              </a>
+</li>
+<li>
+<a class="block py-1 px-1.5 border-l-2 border-transparent hover:border-outline-variant hover:text-on-surface transition-colors" href="#aes-chunking">
+                3. Ephemeral AES-256-GCM
+              </a>
+</li>
+<li>
+<a class="block py-1 px-1.5 border-l-2 border-transparent hover:border-outline-variant hover:text-on-surface transition-colors" href="#benchmarks">
+                4. Benchmarks & Memory Overhead
+              </a>
+</li>
+<li>
+<a class="block py-1 px-1.5 border-l-2 border-transparent hover:border-outline-variant hover:text-on-surface transition-colors" href="#integrity-verification">
+                5. Verifying Key Integrity
+              </a>
+</li>
+<li>
+<a class="block py-1 px-1.5 border-l-2 border-transparent hover:border-outline-variant hover:text-on-surface transition-colors" href="#conclusion">
+                6. Conclusion & CLI Dispatch
+              </a>
+</li>
+</ol>
+</nav>
+<!-- Document Export Controls -->
+<div class="border border-outline-variant bg-surface-container-lowest p-space-sm space-y-1">
+<span class="font-label-mono text-code-sm text-outline block px-1">STREAM_OPERATIONS</span>
+<button class="w-full text-left px-2 py-1 text-body-sm font-body-sm text-on-surface hover:bg-surface-container-low flex items-center justify-between transition-colors border border-transparent hover:border-outline-variant">
+<span>Copy Link</span>
+<span class="material-symbols-outlined text-outline" data-icon="link">link</span>
+</button>
+<button class="w-full text-left px-2 py-1 text-body-sm font-body-sm text-on-surface hover:bg-surface-container-low flex items-center justify-between transition-colors border border-transparent hover:border-outline-variant">
+<span>View Git Diff</span>
+<span class="material-symbols-outlined text-outline" data-icon="difference">difference</span>
+</button>
+<button class="w-full text-left px-2 py-1 text-body-sm font-body-sm text-on-surface hover:bg-surface-container-low flex items-center justify-between transition-colors border border-transparent hover:border-outline-variant">
+<span>Export Markdown</span>
+<span class="material-symbols-outlined text-outline" data-icon="download">download</span>
+</button>
+<button class="w-full text-left px-2 py-1 text-body-sm font-body-sm text-on-surface hover:bg-surface-container-low flex items-center justify-between transition-colors border border-transparent hover:border-outline-variant">
+<span>RSS Feed</span>
+<span class="material-symbols-outlined text-outline" data-icon="rss_feed">rss_feed</span>
+</button>
+</div>
+</section>
+<!-- ================= CENTER COLUMN: High-Density Technical Article ================= -->
+<article class="lg:col-span-6 space-y-space-xl border border-outline-variant bg-surface-container-lowest p-space-lg md:p-space-xl">
+<!-- Header Metadata Block -->
+<header class="space-y-space-md border-b border-outline-variant pb-space-lg">
+<div class="flex items-center space-x-2">
+<span class="px-2 py-0.5 font-label-mono text-label-mono bg-primary-fixed text-primary font-semibold border border-outline-variant uppercase">
+              ARCHITECTURE DEEP-DIVE
+            </span>
+<span class="font-label-mono text-code-sm text-outline-variant">//</span>
+<span class="font-label-mono text-code-sm text-on-surface-variant">SERIES: ZERO-KNOWLEDGE INFRASTRUCTURE</span>
+</div>
+<h1 class="text-headline-lg font-headline-lg text-on-surface tracking-tight">
+            Building Zero-Knowledge Paste Sharing: Why Your Code Never Hits Our Servers Unencrypted
+          </h1>
+<p class="text-body-lg font-body-lg text-on-surface-variant leading-relaxed">
+            How we implemented client-side WebAssembly Argon2id key derivation and ephemeral AES-256-GCM chunked encryption directly in the browser, eliminating server-side decryption keys and verifiable telemetry.
+          </p>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs text-body-sm font-body-sm text-on-surface-variant">
+<div class="flex items-center space-x-space-sm">
+<div class="w-7 h-7 bg-surface-container-highest border border-outline-variant flex items-center justify-center font-label-mono text-code-sm font-semibold text-primary">
+                AD
+              </div>
+<div>
+<span class="font-medium text-on-surface block">Alex Vance</span>
+<span class="text-outline text-label-mono text-code-sm">GPG: 0x4E9A28B1</span>
+</div>
+</div>
+<div class="flex items-center space-x-2">
+<span class="inline-flex items-center px-2 py-0.5 border border-tertiary text-tertiary font-label-mono text-code-sm bg-surface-container-low">
+<span class="material-symbols-outlined text-[13px] mr-1" data-icon="verified">verified</span>
+                GPG SIGNED
+              </span>
+<span class="text-outline-variant">|</span>
+<time class="font-label-mono text-code-sm" datetime="2025-05-14">MAY 14, 2025</time>
+</div>
+</div>
+</header>
+<!-- SECTION 1: Threat Model -->
+<section class="space-y-space-md" id="threat-model">
+<div class="flex items-center space-x-2 border-b border-outline-variant pb-1">
+<span class="font-label-mono text-code-sm text-primary">01 //</span>
+<h2 class="text-headline-md font-headline-md text-on-surface">Threat Model & Zero-Knowledge Guarantee</h2>
+</div>
+<p class="text-body-md font-body-md text-on-surface leading-relaxed">
+            Conventional snippet dumps fail security baselines because they treat encryption as a server-side storage convenience rather than an end-to-end cryptographic invariant. When a user pastes code, the payload is sent via plain HTTPS POST, terminated at an ingress gateway, processed in host RAM, and written into a multi-tenant relational or document datastore.
+          </p>
+<p class="text-body-md font-body-md text-on-surface leading-relaxed">
+            In our threat model, the central server cluster is classified as <strong>Honest-but-Curious and Adversarial-Vulnerable</strong>. We assume an attacker has read access to our raw object store and database replicas. To guarantee non-disclosure, the server must never receive the decryption key, plaintext body, or any deterministic relationship between user credentials and content.
+          </p>
+<!-- Architecture Comparison Box -->
+<div class="border border-outline-variant bg-surface-container-low p-space-md space-y-space-sm">
+<span class="font-label-mono text-label-mono text-on-surface font-semibold block">TOPOLOGY COMPARISON: TRADITIONAL VS PASTEBIN ARCHITECTURE</span>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md text-code-sm font-label-mono">
+<div class="border border-outline-variant bg-surface-container-lowest p-space-sm space-y-1">
+<div class="text-error font-medium flex items-center space-x-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="cancel">cancel</span>
+<span>TRADITIONAL PASTEBIN</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant font-normal">
+                  Browser ──(Plaintext HTTPS POST)──> Cloud Ingress ──> Postgres (Plaintext). Decryption keys managed centrally. Vulnerable to sub-poena, proxy logging, and DB breach.
+                </p>
+</div>
+<div class="border border-primary bg-surface-container-lowest p-space-sm space-y-1">
+<div class="text-primary font-medium flex items-center space-x-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
+<span>PASTEBIN ZERO-KNOWLEDGE</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant font-normal">
+                  Browser WASM ──(Client AES-256-GCM)──> Ingress ──> Ciphertext Blob Store. Key resides exclusively in URL hash fragment (<code class="bg-surface-container px-1 text-primary">#key=...</code>).
+                </p>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 2: WASM Argon2id -->
+<section class="space-y-space-md" id="wasm-argon2id">
+<div class="flex items-center space-x-2 border-b border-outline-variant pb-1">
+<span class="font-label-mono text-code-sm text-primary">02 //</span>
+<h2 class="text-headline-md font-headline-md text-on-surface">Client-Side WebAssembly Argon2id</h2>
+</div>
+<p class="text-body-md font-body-md text-on-surface leading-relaxed">
+            Rather than standard PBKDF2 or naive SHA-256 iterations which are readily parallelized via ASIC miners and GPU cluster rigs, we compile a standalone RFC-9106 Argon2id core to WebAssembly via Rust’s <code class="bg-surface-container-high px-1 border border-outline-variant font-label-mono text-code-sm">wasm32-unknown-unknown</code> target.
+          </p>
+<!-- Code Window -->
+<div class="border border-outline-variant bg-inverse-surface rounded-none overflow-hidden text-surface-container-lowest">
+<!-- Window header -->
+<div class="px-space-md py-1.5 bg-inverse-surface border-b border-outline flex items-center justify-between text-code-sm font-label-mono">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+<span class="text-surface-container-high">crypto_engine/src/argon_kdf.rs</span>
+</div>
+<div class="flex items-center space-x-space-sm text-outline-variant">
+<span>RUST / WASM</span>
+<button class="hover:text-surface-container-lowest transition-colors flex items-center space-x-1" onclick="navigator.clipboard.writeText('pub fn derive_encryption_key...')">
+<span class="material-symbols-outlined text-[13px]" data-icon="content_copy">content_copy</span>
+<span>copy</span>
+</button>
+</div>
+</div>
+<!-- Code content -->
+<div class="p-space-md font-code-md text-code-md overflow-x-auto leading-relaxed bg-[#0B1120]">
+<pre class="text-surface-container-lowest"><code><span class="text-primary-fixed">pub fn</span> <span class="text-tertiary-fixed">derive_encryption_key</span>(
+    passphrase: &[<span class="text-primary-fixed">u8</span>], 
+    salt: &[<span class="text-primary-fixed">u8</span>; <span class="text-secondary-fixed">16</span>]
+) -> <span class="text-primary-fixed">Result</span><[<span class="text-primary-fixed">u8</span>; <span class="text-secondary-fixed">32</span>], CryptoError> {
+    <span class="text-primary-fixed">let</span> config = argon2::Config {
+        variant: argon2::Variant::Argon2id,
+        mem_cost: <span class="text-secondary-fixed">65536</span>, <span class="text-outline">// 64 MB operational RAM</span>
+        time_cost: <span class="text-secondary-fixed">3</span>,     <span class="text-outline">// 3 validation passes</span>
+        lanes: <span class="text-secondary-fixed">4</span>,         <span class="text-outline">// 4 parallel threads</span>
+        ..Default::default()
+    };
+    argon2::hash_raw(passphrase, salt, &config)
+}</code></pre>
+</div>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
+            By pinning <code class="font-label-mono text-code-sm text-on-surface">mem_cost = 65536</code> (64 megabytes) and allocating memory inside the WASM linear memory heap, browser-side execution completes within 42 milliseconds on contemporary multi-core hardware while rendering dictionary attacks prohibitively expensive.
+          </p>
+</section>
+<!-- SECTION 3: AES-256-GCM & Fragment -->
+<section class="space-y-space-md" id="aes-chunking">
+<div class="flex items-center space-x-2 border-b border-outline-variant pb-1">
+<span class="font-label-mono text-code-sm text-primary">03 //</span>
+<h2 class="text-headline-md font-headline-md text-on-surface">Ephemeral AES-256-GCM Chunking & URL Hash Fragments</h2>
+</div>
+<p class="text-body-md font-body-md text-on-surface leading-relaxed">
+            Once key derivation resolves, the paste payload is divided into 64KB blocks and encrypted with <strong>AES-256-GCM</strong> using an initialization vector (IV) rotated per-chunk to resist stream-cipher reuse attacks.
+          </p>
+<!-- Info Callout -->
+<div class="border-l-2 border-primary bg-surface-container-low p-space-md space-y-1">
+<div class="flex items-center space-x-1.5 text-primary font-label-mono text-label-mono font-medium">
+<span class="material-symbols-outlined text-[15px]" data-icon="info">info</span>
+<span>RFC 3986 COMPLIANCE PROTOCOL</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface leading-normal">
+              Fragment identifiers (<code class="font-label-mono text-code-sm text-primary">https://pastebin.bond/p/xyz#key=d8a4f...</code>) are strictly processed by client user-agents and are syntactically omitted from HTTP request headers, intermediate proxy routing tables, and server access logs.
+            </p>
+</div>
+</section>
+<!-- SECTION 4: Benchmarks -->
+<section class="space-y-space-md" id="benchmarks">
+<div class="flex items-center space-x-2 border-b border-outline-variant pb-1">
+<span class="font-label-mono text-code-sm text-primary">04 //</span>
+<h2 class="text-headline-md font-headline-md text-on-surface">Performance Benchmarks & Sub-Process Metrics</h2>
+</div>
+<p class="text-body-md font-body-md text-on-surface leading-relaxed">
+            All tests were performed over 1,000 iterations on an AMD Ryzen 9 7950X machine and validated within Chromium v124 (V8 engine with WebAssembly SIMD enabled):
+          </p>
+<!-- Structured Metrics Table -->
+<div class="border border-outline-variant overflow-x-auto">
+<table class="w-full text-left font-label-mono text-code-sm">
+<thead class="bg-surface-container-high text-on-surface border-b border-outline-variant">
+<tr>
+<th class="p-space-sm font-medium">Operation</th>
+<th class="p-space-sm font-medium">WASM Threads=4</th>
+<th class="p-space-sm font-medium">WASM Single-Thread</th>
+<th class="p-space-sm font-medium">Native Rust</th>
+<th class="p-space-sm font-medium">Chrome (v124)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant bg-surface-container-lowest text-on-surface">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="p-space-sm font-body-sm font-medium">Argon2id Key (64MB)</td>
+<td class="p-space-sm text-primary font-medium">42ms</td>
+<td class="p-space-sm text-on-surface-variant">118ms</td>
+<td class="p-space-sm text-tertiary">14ms</td>
+<td class="p-space-sm">46ms</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="p-space-sm font-body-sm font-medium">AES-GCM Encrypt (10MB)</td>
+<td class="p-space-sm text-primary font-medium">6.8ms</td>
+<td class="p-space-sm text-on-surface-variant">9.2ms</td>
+<td class="p-space-sm text-tertiary">1.8ms</td>
+<td class="p-space-sm">7.1ms</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="p-space-sm font-body-sm font-medium">Zero-Fill Memory Wipe</td>
+<td class="p-space-sm text-primary font-medium"><0.1ms</td>
+<td class="p-space-sm text-on-surface-variant"><0.1ms</td>
+<td class="p-space-sm text-tertiary"><0.05ms</td>
+<td class="p-space-sm"><0.1ms</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- SECTION 5: CLI Verification -->
+<section class="space-y-space-md" id="integrity-verification">
+<div class="flex items-center space-x-2 border-b border-outline-variant pb-1">
+<span class="font-label-mono text-code-sm text-primary">05 //</span>
+<h2 class="text-headline-md font-headline-md text-on-surface">CLI Integration & Key Integrity</h2>
+</div>
+<p class="text-body-md font-body-md text-on-surface leading-relaxed">
+            You do not need to rely on the web browser UI to inspect or extract zero-knowledge pastes. Our open-source terminal utility (<code class="bg-surface-container-high px-1 border border-outline-variant font-label-mono text-code-sm">pb-cli</code>) mirrors identical WebAssembly routines in native binaries:
+          </p>
+<!-- Terminal Block -->
+<div class="border border-outline-variant bg-[#0B1120] text-surface-container-lowest p-space-md font-label-mono text-code-sm space-y-2">
+<div class="flex items-center justify-between border-b border-outline pb-1 text-outline-variant">
+<span>UNIX SH / BASH</span>
+<span>VERIFIED CLI BINARY</span>
+</div>
+<div class="space-y-1">
+<p class="text-outline"># 1. Fetch raw ciphertext stream from endpoint</p>
+<p class="text-tertiary-fixed">$ curl -s https://pastebin.bond/raw/k82v9x \</p>
+<p class="text-surface-container-lowest pl-4">| pb decrypt --passphrase "mypass" --hash-fragment "a4e9..."</p>
+<p class="text-outline-variant pt-2"># [OUTPUT DECRYPTED: 104 lines, 3.8 KB plaintext generated in 4.2ms]</p>
+</div>
+</div>
+</section>
+<!-- SECTION 6: Conclusion -->
+<section class="space-y-space-sm pt-space-xs border-t border-outline-variant" id="conclusion">
+<div class="flex items-center space-x-2">
+<span class="font-label-mono text-code-sm text-primary">06 //</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Conclusion & Audit Status</h2>
+</div>
+<p class="text-body-md font-body-md text-on-surface-variant leading-relaxed">
+            By shifting key derivation and payload encryption to client execution tiers via WASM, PasteBin completely eliminates operator liability and plaintext persistence. The source code for both the WebAssembly package and the backend proxy is audited publicly under Apache-2.0.
+          </p>
+</section>
+<!-- Article Reactions & Signature Stamp -->
+<div class="border-t border-outline-variant pt-space-md flex flex-wrap items-center justify-between gap-space-sm text-code-sm font-label-mono">
+<div class="flex items-center space-x-2">
+<button class="px-2 py-1 border border-outline-variant hover:bg-surface-container-low transition-colors flex items-center space-x-1">
+<span>👍</span>
+<span>Helpful (142)</span>
+</button>
+<button class="px-2 py-1 border border-outline-variant hover:bg-surface-container-low transition-colors flex items-center space-x-1">
+<span>🔒</span>
+<span>Verified Audit (88)</span>
+</button>
+</div>
+<div class="text-outline">
+            BLAKE3 CHECKSUM: 93bc481...eef0
+          </div>
+</div>
+<!-- Pagination Controls -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-md border-t border-outline-variant">
+<a class="p-space-md border border-outline-variant hover:border-primary bg-surface-container-lowest hover:bg-surface-container-low transition-colors block space-y-1" href="/blog/automating-incident-runbooks">
+<span class="font-label-mono text-code-sm text-outline block">← PREVIOUS POST</span>
+<span class="font-headline-sm text-headline-sm text-on-surface block font-medium">Automating Incident Runbooks via Webhook Pastes</span>
+</a>
+<a class="p-space-md border border-outline-variant hover:border-primary bg-surface-container-lowest hover:bg-surface-container-low transition-colors block space-y-1 text-right" href="/blog/edge-first-ephemeral-storage">
+<span class="font-label-mono text-code-sm text-outline block">NEXT POST →</span>
+<span class="font-headline-sm text-headline-sm text-on-surface block font-medium">Edge-First Ephemeral Storage: GC at 100k Pastes/sec</span>
+</a>
+</div>
+<!-- Discussion Block -->
+<div class="border border-outline-variant bg-surface-container-lowest p-space-md space-y-space-md">
+<div class="flex items-center justify-between border-b border-outline-variant pb-space-sm">
+<div class="flex items-center space-x-2">
+<span class="font-label-mono text-label-mono font-semibold text-on-surface">DISCUSSIONS (3)</span>
+<span class="text-outline font-label-mono text-code-sm">via GitHub Discussions #842</span>
+</div>
+<a class="text-primary hover:underline font-label-mono text-code-sm" href="https://github.com" target="_blank">Open in GitHub ↗</a>
+</div>
+<div class="space-y-space-md">
+<!-- Comment 1 -->
+<div class="text-body-sm font-body-sm space-y-1">
+<div class="flex items-center justify-between font-label-mono text-code-sm">
+<span class="font-medium text-on-surface">@dave_sec</span>
+<span class="text-outline">3 hours ago</span>
+</div>
+<p class="text-on-surface-variant">
+                Did you evaluate WebCrypto subtle crypto for the Argon2 pass? Or was WASM needed specifically for the memory lanes control?
+              </p>
+</div>
+<!-- Comment 2 -->
+<div class="text-body-sm font-body-sm space-y-1 pl-space-md border-l-2 border-outline-variant">
+<div class="flex items-center justify-between font-label-mono text-code-sm">
+<span class="font-medium text-primary">@alexdev (Author)</span>
+<span class="text-outline">2 hours ago</span>
+</div>
+<p class="text-on-surface-variant">
+                WebCrypto does not natively support Argon2id (only PBKDF2). WASM provides full memory allocation isolation and enables 4-lane SIMD optimization across browsers.
+              </p>
+</div>
+</div>
+</div>
+</article>
+<!-- ================= RIGHT COLUMN: Context, Telemetry & Feed ================= -->
+<aside class="lg:col-span-3 space-y-space-lg lg:sticky lg:top-16">
+<!-- Telemetry Widget -->
+<div class="border border-outline-variant bg-surface-container-lowest p-space-md space-y-space-sm">
+<div class="border-b border-outline-variant pb-1 flex justify-between items-center text-label-mono text-label-mono">
+<span class="text-on-surface-variant">ARTICLE_METRICS</span>
+<span class="text-tertiary">LIVE_VERIFIED</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm font-label-mono">
+<div class="border border-outline-variant bg-surface-container-low p-2">
+<span class="text-code-sm text-outline block">WORD_COUNT</span>
+<span class="text-headline-sm font-semibold text-on-surface">2,840</span>
+</div>
+<div class="border border-outline-variant bg-surface-container-low p-2">
+<span class="text-code-sm text-outline block">CODE_RATIO</span>
+<span class="text-headline-sm font-semibold text-primary">38%</span>
+</div>
+</div>
+<div class="border border-outline-variant p-2 bg-surface-container-low flex items-center justify-between font-label-mono text-code-sm">
+<span class="text-outline">CRYPTO_AUDIT</span>
+<span class="text-tertiary font-medium">100% PASS (2/2)</span>
+</div>
+</div>
+<!-- Terminal Quickstart Pager Card -->
+<div class="border border-outline-variant bg-inverse-surface p-space-md space-y-2 text-surface-container-lowest">
+<div class="flex items-center space-x-1.5 text-label-mono text-label-mono text-surface-container-high border-b border-outline pb-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="terminal">terminal</span>
+<span>TERMINAL PAGER QUICKSTART</span>
+</div>
+<p class="font-body-sm text-body-sm text-surface-container-highest">
+            Read this exact technical brief inside your terminal via <code class="font-label-mono text-code-sm text-primary-fixed">less</code> or markdown renderer:
+          </p>
+<div class="bg-[#0B1120] p-2 border border-outline font-label-mono text-code-sm text-tertiary-fixed break-all select-all">
+            curl -sS https://pb.sh/blog/zero-knowledge | sh
+          </div>
+</div>
+<!-- Author Profile Card -->
+<div class="border border-outline-variant bg-surface-container-lowest p-space-md space-y-space-sm">
+<div class="border-b border-outline-variant pb-1 font-label-mono text-label-mono text-on-surface-variant">
+            ENGINEERING_PROVENANCE
+          </div>
+<div class="space-y-2">
+<div class="flex items-center space-x-space-sm">
+<div class="w-10 h-10 border border-outline-variant bg-surface-container-high flex items-center justify-center font-label-mono text-headline-sm font-bold text-primary">
+                AV
+              </div>
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface block font-semibold">Alex Vance</span>
+<span class="font-label-mono text-code-sm text-on-surface-variant">@alexdev // Staff Cryptographer</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Leading protocol architecture for PasteBin Core. Previously designed secure storage microkernels at MIT and early WASM sandboxing engines.
+            </p>
+<div class="flex space-x-2 pt-1 font-label-mono text-code-sm">
+<a class="text-primary hover:underline" href="https://github.com">GitHub</a>
+<span class="text-outline-variant">·</span>
+<a class="text-primary hover:underline" href="#pgp">Public PGP Key</a>
+<span class="text-outline-variant">·</span>
+<a class="text-primary hover:underline" href="/author/alexdev">All Posts (14)</a>
+</div>
+</div>
+</div>
+<!-- Related Deep Dives -->
+<div class="border border-outline-variant bg-surface-container-lowest p-space-md space-y-space-sm">
+<div class="border-b border-outline-variant pb-1 font-label-mono text-label-mono text-on-surface-variant">
+            RELATED_DEEP_DIVES
+          </div>
+<ul class="space-y-space-sm">
+<li>
+<a class="block group" href="/blog/edge-first-ephemeral-storage">
+<span class="font-body-sm text-body-sm font-medium text-on-surface group-hover:text-primary transition-colors block">
+                  Edge-First Ephemeral Storage: Garbage Collection at 100k Pastes/sec
+                </span>
+<span class="font-label-mono text-code-sm text-outline">ENGINEERING // 6 MIN READ</span>
+</a>
+</li>
+<li class="border-t border-outline-variant pt-2">
+<a class="block group" href="/blog/burn-after-reading-mechanics">
+<span class="font-body-sm text-body-sm font-medium text-on-surface group-hover:text-primary transition-colors block">
+                  Why We Added Client-Side Burn-After-Reading With Zero Recovery
+                </span>
+<span class="font-label-mono text-code-sm text-outline">SECURITY // 4 MIN READ</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Newsletter Dispatch -->
+<div class="border border-outline-variant bg-surface-container-low p-space-md space-y-2">
+<span class="font-label-mono text-label-mono font-semibold text-on-surface block">FEED_DISPATCH</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Technical alerts and commit logs only. No commercial promotional clutter.
+          </p>
+<div class="space-y-1.5">
+<input class="w-full px-2 py-1 text-code-sm font-label-mono border border-outline-variant bg-surface-container-lowest text-on-surface focus:outline-none focus:ring-1 focus:ring-primary rounded-none" placeholder="dev@corp.internal" type="email"/>
+<button class="w-full py-1.5 bg-on-surface text-surface-container-lowest font-label-mono text-label-mono hover:bg-primary transition-colors duration-150">
+              git pull --rebase updates
+            </button>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- ================= SHARED COMPONENT: Footer ================= -->
+<footer class="w-full py-space-xl px-space-lg md:px-margin-lg border-t border-outline-variant bg-surface mt-auto">
+<div class="max-w-[1440px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-space-lg">
+<div class="space-y-1">
+<div class="flex items-center space-x-2">
+<span class="w-2.5 h-2.5 bg-primary-container inline-block"></span>
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface">PasteBin</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+          © 2025 PasteBin Inc. All rights reserved. Zero-clutter utilitarian text sharing.
+        </p>
+</div>
+<nav class="flex flex-wrap items-center gap-x-space-md gap-y-1 text-label-mono font-label-mono text-on-surface-variant">
+<a class="hover:text-primary transition-colors duration-150" href="/api">API</a>
+<span class="text-outline-variant">·</span>
+<a class="hover:text-primary transition-colors duration-150" href="/cli">CLI</a>
+<span class="text-outline-variant">·</span>
+<a class="hover:text-primary transition-colors duration-150" href="/docs">Documentation</a>
+<span class="text-outline-variant">·</span>
+<a class="hover:text-primary transition-colors duration-150" href="/status">Status</a>
+<span class="text-outline-variant">·</span>
+<a class="hover:text-primary transition-colors duration-150" href="/terms">Terms of Service</a>
+<span class="text-outline-variant">·</span>
+<a class="hover:text-primary transition-colors duration-150" href="/privacy">Privacy</a>
+<span class="text-outline-variant">·</span>
+<a class="hover:text-primary transition-colors duration-150" href="/changelog">Changelog</a>
+</nav>
+</div>
+</footer>
+</body></html>

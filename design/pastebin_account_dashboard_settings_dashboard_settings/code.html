@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Account &amp; Dashboard Settings — PasteBin</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-container": "#c7ffca",
+            "outline": "#737686",
+            "primary-container": "#2563eb",
+            "secondary-fixed-dim": "#c0c6db",
+            "secondary": "#575e70",
+            "tertiary-fixed-dim": "#62df7d",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#141b2b",
+            "primary-fixed": "#dbe1ff",
+            "secondary-container": "#d9dff5",
+            "on-primary-container": "#eeefff",
+            "inverse-on-surface": "#ebf1ff",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#005320",
+            "surface-container-lowest": "#ffffff",
+            "surface-container": "#e7eefe",
+            "on-primary-fixed-variant": "#003ea8",
+            "on-tertiary": "#ffffff",
+            "surface-variant": "#dce2f3",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#404758",
+            "surface-container-highest": "#dce2f3",
+            "on-surface": "#151c27",
+            "on-background": "#151c27",
+            "on-primary-fixed": "#00174b",
+            "surface-container-high": "#e2e8f8",
+            "surface-container-low": "#f0f3ff",
+            "on-secondary-container": "#5c6274",
+            "on-error": "#ffffff",
+            "primary-fixed-dim": "#b4c5ff",
+            "primary": "#004ac6",
+            "tertiary": "#006329",
+            "on-tertiary-fixed": "#002109",
+            "surface": "#f9f9ff",
+            "inverse-primary": "#b4c5ff",
+            "secondary-fixed": "#dce2f7",
+            "on-primary": "#ffffff",
+            "surface-bright": "#f9f9ff",
+            "outline-variant": "#c3c6d7",
+            "inverse-surface": "#2a313d",
+            "on-surface-variant": "#434655",
+            "background": "#f9f9ff",
+            "surface-dim": "#d3daea",
+            "tertiary-container": "#007f36",
+            "tertiary-fixed": "#7ffc97",
+            "surface-tint": "#0053db",
+            "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter-lg": "1.5rem",
+            "space-lg": "1rem",
+            "space-md": "0.75rem",
+            "margin-md": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "gutter-sm": "0.75rem",
+            "space-xl": "1.5rem",
+            "margin": "1rem",
+            "space-xs": "0.25rem",
+            "margin-lg": "2rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "body-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "code-lg": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "code-sm": ["JetBrains Mono"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-mono": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "code-md": ["13px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-lg": ["15px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-md": ["13px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "code-lg": ["14px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "code-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface flex flex-col min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopNavBar (Shared Component from JSON) -->
+<header class="w-full px-space-lg md:px-margin-lg h-12 flex items-center justify-between border-b border-outline-variant bg-surface-container-lowest sticky top-0 z-50">
+<div class="flex items-center space-x-6">
+<a class="text-headline-sm font-headline-sm font-bold text-on-surface tracking-tight flex items-center gap-2" href="#">
+<span class="w-3.5 h-3.5 bg-primary-container inline-block"></span>
+        PasteBin
+      </a>
+<nav class="hidden md:flex items-center space-x-6 pt-0.5">
+<a class="text-on-surface-variant hover:text-on-surface pb-1 text-label-md font-label-md transition-colors duration-150" href="#">Create Paste</a>
+<a class="text-on-surface-variant hover:text-on-surface pb-1 text-label-md font-label-md transition-colors duration-150" href="#">Explore</a>
+<a class="text-on-surface-variant hover:text-on-surface pb-1 text-label-md font-label-md transition-colors duration-150" href="#">Blog</a>
+<a class="text-on-surface-variant hover:text-on-surface pb-1 text-label-md font-label-md transition-colors duration-150" href="#">Docs</a>
+<a class="text-primary font-semibold border-b-2 border-primary pb-1 text-label-md font-label-md" href="#">Dashboard</a>
+</nav>
+</div>
+<!-- Trailing User Session Cluster -->
+<div class="flex items-center space-x-3">
+<div class="hidden sm:flex items-center bg-surface-container-low border border-outline-variant px-2 py-1 gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-code-sm text-code-sm text-on-surface font-medium">@alexdev</span>
+<span class="font-label-mono text-label-mono bg-surface-container-highest px-1 py-0.5 text-on-surface-variant font-semibold">PRO DEV</span>
+</div>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150" title="Toggle Mode">
+<span class="material-symbols-outlined text-[18px]">dark_mode</span>
+</button>
+<a class="text-label-md font-label-md text-on-surface-variant hover:text-on-surface px-2 py-1 transition-colors duration-150 hidden sm:inline-block" href="#">Log Out</a>
+</div>
+</header>
+<!-- Telemetry Sub-header Strip -->
+<section class="w-full bg-surface-container-low border-b border-outline-variant px-space-lg md:px-margin-lg py-2">
+<div class="max-w-[1440px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+<!-- Path & Telemetry Specs -->
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-code-sm text-code-sm text-on-surface-variant">
+<span class="text-on-surface font-medium flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-primary">terminal</span>
+          user / alexdev / dashboard / settings
+        </span>
+<span class="text-outline-variant">|</span>
+<span class="flex items-center gap-1">
+<span class="text-outline">NODE:</span>
+<span class="text-on-surface">US-EAST-02</span>
+</span>
+<span class="text-outline-variant">|</span>
+<span class="flex items-center gap-1">
+<span class="text-outline">CIPHER:</span>
+<span class="text-on-surface">TLS_1.3_AES_256_GCM</span>
+</span>
+<span class="text-outline-variant">|</span>
+<span class="flex items-center gap-1">
+<span class="text-outline">SECURITY:</span>
+<span class="text-tertiary font-medium">2FA_ACTIVE_FIDO2</span>
+</span>
+<span class="text-outline-variant">|</span>
+<span class="flex items-center gap-1">
+<span class="text-outline">TTL:</span>
+<span class="text-on-surface">SESSION_EXPIRES_14D</span>
+</span>
+</div>
+<!-- Quick Action Controls -->
+<div class="flex items-center space-x-2 self-end md:self-auto">
+<button class="px-space-md py-1 border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-low active:scale-[0.99] transition-transform duration-100" type="button">
+          Discard
+        </button>
+<button class="px-space-md py-1 border border-transparent bg-primary-container text-on-tertiary font-label-md text-label-md hover:bg-primary active:scale-[0.99] transition-transform duration-100 flex items-center gap-1.5 shadow-none" type="button">
+<span class="material-symbols-outlined text-[15px]">save</span>
+          Save Changes
+        </button>
+</div>
+</div>
+</section>
+<!-- Main Container Layout: 2-Column Utilitarian Hierarchy -->
+<main class="w-full max-w-[1440px] mx-auto px-space-lg md:px-margin-lg py-space-xl flex-1 flex flex-col md:flex-row gap-gutter-lg">
+<!-- Left Navigation Sidebar -->
+<aside class="w-full md:w-64 shrink-0">
+<div class="border border-outline-variant bg-surface-container-lowest p-2 sticky top-16">
+<div class="px-space-sm py-1.5 mb-2 font-label-mono text-label-mono text-outline uppercase tracking-wider">
+          Configuration Tree
+        </div>
+<nav class="flex flex-col space-y-0.5">
+<a class="flex items-center gap-2 px-space-sm py-2 bg-surface-container-low text-primary font-semibold text-label-md font-label-md border-l-2 border-primary" href="#general">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+            General &amp; Profile
+          </a>
+<a class="flex items-center gap-2 px-space-sm py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low text-label-md font-label-md transition-colors duration-150" href="#security">
+<span class="material-symbols-outlined text-[18px]">key</span>
+            Security &amp; Auth
+          </a>
+<a class="flex items-center gap-2 px-space-sm py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low text-label-md font-label-md transition-colors duration-150" href="#defaults">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+            Editor &amp; Defaults
+          </a>
+<a class="flex items-center gap-2 px-space-sm py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low text-label-md font-label-md transition-colors duration-150" href="#api">
+<span class="material-symbols-outlined text-[18px]">token</span>
+            API Keys &amp; CLI
+          </a>
+<a class="flex items-center gap-2 px-space-sm py-2 text-error hover:bg-error-container hover:text-on-error-container text-label-md font-label-md transition-colors duration-150" href="#danger">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+            Danger Zone
+          </a>
+</nav>
+<!-- Node Status Card -->
+<div class="mt-4 pt-3 border-t border-outline-variant px-space-sm text-label-mono font-label-mono text-on-surface-variant space-y-1">
+<div class="flex justify-between">
+<span class="text-outline">STORAGE USED:</span>
+<span class="text-on-surface font-medium">1.4 MB / 100 MB</span>
+</div>
+<div class="w-full bg-surface-container h-1 overflow-hidden">
+<div class="bg-primary h-full w-[1.4%]"></div>
+</div>
+<div class="flex justify-between text-[10px] text-outline pt-1">
+<span>PASTES: 42</span>
+<span>EXPIRING SOON: 3</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<div class="flex-1 min-w-0 space-y-gutter-lg">
+<!-- Section: Profile & Developer Identity -->
+<section class="border border-outline-variant bg-surface-container-lowest" id="general">
+<div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">person</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface font-semibold tracking-tight">Profile &amp; Developer Identity</h2>
+</div>
+<span class="font-label-mono text-label-mono text-outline">SEC_ID: #0821-AX</span>
+</div>
+<div class="p-space-lg space-y-space-lg">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Handle -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1">Developer Handle</label>
+<div class="flex items-center border border-outline-variant bg-surface-container-low px-2 py-1.5">
+<span class="font-code-md text-code-md text-on-surface flex-1">@alexdev</span>
+<span class="inline-flex items-center gap-1 font-label-mono text-label-mono text-tertiary bg-on-tertiary px-1.5 py-0.5 border border-outline-variant">
+<span class="material-symbols-outlined text-[13px]" data-weight="fill" style="font-variation-settings: 'FILL' 1;">verified</span>
+                  GIT_VERIFIED
+                </span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-1">Immutable Unix user identifier bound to public paste signatures.</p>
+</div>
+<!-- Email -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1">Contact &amp; Notification Email</label>
+<div class="flex items-center border border-outline-variant bg-surface-container-lowest focus-within:border-primary-container px-2 py-1.5">
+<input class="w-full bg-transparent border-0 p-0 font-body-md text-body-md text-on-surface focus:ring-0 outline-none" type="email" value="alex@domain.dev"/>
+<span class="font-label-mono text-label-mono text-tertiary bg-surface-container-low px-1.5 py-0.5 border border-outline-variant ml-2">VERIFIED</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-1">Used exclusively for critical audit logs and key revocations.</p>
+</div>
+</div>
+<!-- PGP / GPG Fingerprint -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1">Public PGP / GPG Fingerprint</label>
+<div class="flex items-center border border-outline-variant bg-surface-container-lowest focus-within:border-primary-container px-2 py-1.5">
+<span class="material-symbols-outlined text-[16px] text-outline mr-2">vpn_key</span>
+<input class="w-full bg-transparent border-0 p-0 font-code-md text-code-md text-on-surface focus:ring-0 outline-none" type="text" value="0x4E9A28B1D7C23F90A6158B043CD879201FB4E819"/>
+<span class="inline-flex items-center gap-1 font-label-mono text-label-mono text-primary bg-primary-fixed px-1.5 py-0.5 border border-primary ml-2">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+                GPG KEY ATTESTED
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-1">Pastes encrypted with this fingerprint can be decrypted client-side via your local GPG keyring.</p>
+</div>
+</div>
+</section>
+<!-- Section: Editor & Paste Default Preferences -->
+<section class="border border-outline-variant bg-surface-container-lowest" id="defaults">
+<div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">settings_suggest</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface font-semibold tracking-tight">Editor &amp; Paste Default Preferences</h2>
+</div>
+<span class="font-label-mono text-label-mono text-outline">CFG_SCHEMA: v2.4</span>
+</div>
+<div class="p-space-lg space-y-space-lg">
+<!-- Visibility Segmented Control -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1.5">Default Paste Visibility</label>
+<div class="inline-flex border border-outline-variant bg-surface-container-low p-0.5">
+<button class="px-space-md py-1 font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+                Public
+              </button>
+<button class="px-space-md py-1 font-label-md text-label-md bg-surface-container-lowest text-primary font-semibold border border-outline-variant shadow-none" type="button">
+                Unlisted (Default)
+              </button>
+<button class="px-space-md py-1 font-label-md text-label-md text-on-surface-variant hover:text-on-surface flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+                Encrypted Zero-Knowledge
+              </button>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-1">Unlisted pastes are hidden from discovery feeds and indexing spiders.</p>
+</div>
+<!-- Grid: Expiration, Font & Indentation -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- TTL -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1">Default Expiration / TTL</label>
+<select class="w-full bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface px-2 py-1.5 focus:border-primary-container focus:ring-0">
+<option>Never</option>
+<option>10 Minutes</option>
+<option>1 Hour</option>
+<option>1 Day</option>
+<option selected="">7 Days (Default)</option>
+<option>30 Days</option>
+</select>
+</div>
+<!-- Tab Size -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1">Indentation (Tab Size)</label>
+<select class="w-full bg-surface-container-lowest border border-outline-variant font-label-md text-label-md text-on-surface px-2 py-1.5 focus:border-primary-container focus:ring-0">
+<option selected="">2 Spaces (Soft tabs)</option>
+<option>4 Spaces (Soft tabs)</option>
+<option>8 Spaces (Soft tabs)</option>
+<option>1 Tab (Hard tab)</option>
+</select>
+</div>
+<!-- Keymap -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1">Editor Keymap</label>
+<div class="grid grid-cols-2 gap-1">
+<button class="border border-outline-variant bg-surface-container-lowest px-2 py-1.5 font-label-md text-label-md text-on-surface text-center hover:bg-surface-container-low" type="button">
+                  Standard
+                </button>
+<button class="border border-primary bg-primary-fixed text-primary px-2 py-1.5 font-label-md text-label-md font-semibold text-center" type="button">
+                  Vim Mode
+                </button>
+</div>
+</div>
+</div>
+<!-- Burn-After-Reading Toggle -->
+<div class="border border-outline-variant bg-surface-container-low p-space-md flex items-center justify-between">
+<div class="space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-[18px]">local_fire_department</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Burn-After-Reading Default</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Automatically destroy pastes after 1 successful read payload delivery.</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-variant border border-outline peer-checked:bg-primary-container peer-checked:border-primary transition-colors"></div>
+<div class="absolute left-0.5 top-0.5 bg-surface-container-lowest w-4 h-4 border border-outline-variant transition-transform peer-checked:translate-x-4"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- Section: Security & Hardware Keys -->
+<section class="border border-outline-variant bg-surface-container-lowest" id="security">
+<div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">security</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface font-semibold tracking-tight">Security &amp; Hardware Keys</h2>
+</div>
+<span class="font-label-mono text-label-mono text-tertiary">2FA_ENFORCED</span>
+</div>
+<div class="p-space-lg space-y-space-lg">
+<!-- Token List -->
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Registered FIDO2 / WebAuthn Hardware Tokens</span>
+<button class="text-label-md font-label-md text-primary font-medium hover:underline flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+                Register New Hardware Key
+              </button>
+</div>
+<div class="border border-outline-variant divide-y divide-outline-variant">
+<!-- Token 1 -->
+<div class="p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface-container-lowest">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 border border-outline-variant bg-surface-container-low flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">usb</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-code-md text-code-md text-on-surface font-semibold">YubiKey 5C NFC</span>
+<span class="font-label-mono text-label-mono bg-on-tertiary border border-outline-variant text-tertiary px-1">ACTIVE</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">Registered 2025-01-12 14:02 UTC — AAGUID: 2fc0579f-8113...</span>
+</div>
+</div>
+<div class="flex items-center space-x-2">
+<button class="px-2 py-1 border border-outline-variant text-label-md font-label-md text-on-surface hover:bg-surface-container-low" type="button">
+                    Test
+                  </button>
+<button class="px-2 py-1 border border-outline-variant text-label-md font-label-md text-error hover:bg-error-container" type="button">
+                    Remove
+                  </button>
+</div>
+</div>
+<!-- Token 2 -->
+<div class="p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface-container-lowest">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 border border-outline-variant bg-surface-container-low flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">fingerprint</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-code-md text-code-md text-on-surface font-semibold">Apple TouchID (MacBook Pro)</span>
+<span class="font-label-mono text-label-mono bg-surface-container text-on-surface-variant px-1 border border-outline-variant">BACKUP</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">Registered 2024-11-04 09:18 UTC — AAGUID: 43a6d91f-0021...</span>
+</div>
+</div>
+<div class="flex items-center space-x-2">
+<button class="px-2 py-1 border border-outline-variant text-label-md font-label-md text-on-surface hover:bg-surface-container-low" type="button">
+                    Test
+                  </button>
+<button class="px-2 py-1 border border-outline-variant text-label-md font-label-md text-error hover:bg-error-container" type="button">
+                    Remove
+                  </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Argon2id Passphrase Derivation -->
+<div class="border border-outline-variant p-space-md bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">lock_reset</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Master Encryption Passphrase</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Argon2id (m=65536, t=3, p=4) derivation key for client-side multi-file vaults.</p>
+</div>
+<button class="px-space-md py-1.5 border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface hover:bg-surface-container-high transition-colors self-start sm:self-auto shrink-0" type="button">
+              Rotate Passphrase
+            </button>
+</div>
+</div>
+</section>
+<!-- Section: API Quota & CLI Management -->
+<section class="border border-outline-variant bg-surface-container-lowest" id="api">
+<div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">code</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface font-semibold tracking-tight">API Quota &amp; CLI Management</h2>
+</div>
+<span class="font-label-mono text-label-mono text-outline">TIER: UNLIMITED_DEV</span>
+</div>
+<div class="p-space-lg space-y-space-lg">
+<div>
+<div class="flex items-center justify-between mb-1">
+<label class="block font-label-md text-label-md text-on-surface">Active CLI / SDK Bearer Token</label>
+<span class="font-label-mono text-label-mono text-outline">pb-cli v2.4.0 verified</span>
+</div>
+<div class="flex items-center border border-outline-variant bg-surface-container-low px-2 py-1.5">
+<span class="font-code-md text-code-md text-on-surface tracking-wider select-all flex-1">
+                pb_live_9f8a2bc4e7192a0e********************************
+              </span>
+<div class="flex items-center space-x-1 ml-2">
+<button class="p-1 text-on-surface-variant hover:text-primary transition-colors" title="Copy Token" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+<button class="p-1 text-on-surface-variant hover:text-error transition-colors" title="Regenerate Token" type="button">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between mt-1 text-body-sm font-body-sm text-outline">
+<span>Last used: 12 minutes ago from host: <span class="font-code-sm text-code-sm text-on-surface">darwin-arm64 (US-EAST)</span></span>
+<a class="text-primary hover:underline font-label-md text-label-md" href="#">Audit Token Logs →</a>
+</div>
+</div>
+<!-- CLI Quick Integration Snippet -->
+<div class="border border-outline-variant bg-inverse-surface text-inverse-on-surface p-space-md">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-mono text-label-mono text-outline-variant">TERMINAL SETUP</span>
+<button class="text-outline-variant hover:text-inverse-on-surface font-label-mono text-label-mono flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">content_copy</span> copy
+              </button>
+</div>
+<code class="block font-code-sm text-code-sm text-tertiary-fixed leading-relaxed">
+              $ pb config set --token pb_live_9f8a2bc4e7192a0e...<br/>
+              $ cat logs.json | pb pipe --syntax=json --ttl=1d
+            </code>
+</div>
+</div>
+</section>
+<!-- Section: Danger Zone -->
+<section class="border border-error bg-surface-container-lowest" id="danger">
+<div class="px-space-lg py-space-md border-b border-error bg-error-container text-on-error-container flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">dangerous</span>
+<h2 class="text-headline-sm font-headline-sm font-semibold tracking-tight">Danger Zone</h2>
+</div>
+<span class="font-label-mono text-label-mono font-bold tracking-widest">IRREVERSIBLE ACTIONS</span>
+</div>
+<div class="p-space-lg space-y-space-lg">
+<!-- Action 1 -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md border-b border-outline-variant gap-3">
+<div>
+<h3 class="font-label-md text-label-md text-on-surface font-semibold">Purge All Ephemeral &amp; Unlisted Data</h3>
+<p class="font-body-sm text-body-sm text-outline">Instantly destroy all unlisted pastes, cached syntax snapshots, and active paste access tokens across all nodes.</p>
+</div>
+<button class="px-space-md py-1.5 border border-error text-error bg-transparent hover:bg-error hover:text-on-error font-label-md text-label-md font-medium transition-colors duration-150 shrink-0 self-start sm:self-auto" type="button">
+              Purge Ephemeral Data
+            </button>
+</div>
+<!-- Action 2 -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<h3 class="font-label-md text-label-md text-error font-semibold">Delete Developer Account</h3>
+<p class="font-body-sm text-body-sm text-outline">Permanently unbind @alexdev handle, invalidate all API keys, delete private GPG records and terminate session contexts.</p>
+</div>
+<button class="px-space-md py-1.5 border border-error bg-error text-on-error font-label-md text-label-md font-medium hover:bg-on-error-container transition-colors duration-150 shrink-0 self-start sm:self-auto" type="button">
+              Delete Developer Account
+            </button>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer (Shared Component from JSON) -->
+<footer class="w-full py-space-xl px-space-lg md:px-margin-lg border-t border-outline-variant bg-surface mt-auto">
+<div class="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex flex-col space-y-1 text-center md:text-left">
+<div class="text-headline-sm font-headline-sm font-bold text-on-surface flex items-center justify-center md:justify-start gap-1.5">
+<span class="w-2.5 h-2.5 bg-primary-container"></span>
+          PasteBin
+        </div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+          © 2025 PasteBin Inc. All rights reserved. Zero-clutter utilitarian text sharing.
+        </p>
+</div>
+<nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-label-mono text-label-mono">
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">API</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">CLI</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Documentation</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Status</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Terms of Service</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Privacy</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Changelog</a>
+</nav>
+</div>
+</footer>
+</body></html>

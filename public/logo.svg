@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" width="280" height="64" fill="none">
+  <defs>
+    <radialGradient id="logoBgGlow" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#121824" />
+      <stop offset="100%" stop-color="#06080C" />
+    </radialGradient>
+  </defs>
+  <!-- Brand Icon Badge -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#logoBgGlow)" />
+  <rect x="5" y="5" width="54" height="54" rx="13" stroke="#222E40" stroke-width="2" />
+  <!-- Chevron -->
+  <path d="M20 20 L31 32 L20 44" stroke="#F4F7FB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Underscore Cursor -->
+  <line x1="35" y1="44" x2="47" y2="44" stroke="#00E599" stroke-width="5" stroke-linecap="round" />
+  
+  <!-- Logotype -->
+  <text x="74" y="41" font-family="'Inter', system-ui, -apple-system, sans-serif" font-size="28" font-weight="700" letter-spacing="-0.03em" fill="#F4F7FB">
+    Paste<tspan fill="#00E599">Bin</tspan>
+  </text>
+  
+  <!-- Sub-label / Domain tag -->
+  <rect x="204" y="24" width="48" height="18" rx="4" fill="#141B26" stroke="#222E40" stroke-width="1" />
+  <text x="228" y="37" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#96A6B8">.bond</text>
+</svg>

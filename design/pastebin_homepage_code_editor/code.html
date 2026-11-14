@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PasteBin - Share Text and Code Instantly</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#e2e8f8",
+            "on-secondary-container": "#5c6274",
+            "outline": "#737686",
+            "on-secondary-fixed": "#141b2b",
+            "secondary": "#575e70",
+            "on-tertiary-fixed": "#002109",
+            "on-secondary-fixed-variant": "#404758",
+            "on-tertiary-fixed-variant": "#005320",
+            "on-primary-fixed-variant": "#003ea8",
+            "secondary-container": "#d9dff5",
+            "inverse-surface": "#2a313d",
+            "outline-variant": "#c3c6d7",
+            "primary-container": "#2563eb",
+            "on-surface-variant": "#434655",
+            "on-primary": "#ffffff",
+            "on-primary-fixed": "#00174b",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f0f3ff",
+            "secondary-fixed": "#dce2f7",
+            "surface": "#f9f9ff",
+            "surface-variant": "#dce2f3",
+            "primary-fixed-dim": "#b4c5ff",
+            "surface-dim": "#d3daea",
+            "surface-tint": "#0053db",
+            "error-container": "#ffdad6",
+            "surface-bright": "#f9f9ff",
+            "on-secondary": "#ffffff",
+            "inverse-primary": "#b4c5ff",
+            "on-tertiary-container": "#c7ffca",
+            "on-surface": "#151c27",
+            "background": "#f9f9ff",
+            "on-primary-container": "#eeefff",
+            "primary": "#004ac6",
+            "tertiary-container": "#007f36",
+            "on-tertiary": "#ffffff",
+            "primary-fixed": "#dbe1ff",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#c0c6db",
+            "inverse-on-surface": "#ebf1ff",
+            "tertiary-fixed-dim": "#62df7d",
+            "on-background": "#151c27",
+            "surface-container": "#e7eefe",
+            "error": "#ba1a1a",
+            "tertiary-fixed": "#7ffc97",
+            "tertiary": "#006329",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#dce2f3"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "1.5rem",
+            "space-md": "0.75rem",
+            "margin": "1rem",
+            "margin-md": "1.5rem",
+            "gutter-lg": "1.5rem",
+            "margin-lg": "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "gutter-sm": "0.75rem",
+            "gutter": "1rem",
+            "space-lg": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-mono": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "label-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "code-lg": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "code-sm": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "body-lg": ["15px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-mono": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["13px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "code-md": ["13px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-lg-mobile": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "code-lg": ["14px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "code-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-size: 18px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: 2px solid #2563eb !important;
+      outline-offset: 1px !important;
+      box-shadow: none !important;
+    }
+    ::selection {
+      background-color: #dbe1ff;
+      color: #00174b;
+    }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
+<!-- Shared TopNavBar (JSON Conformance) -->
+<header class="w-full px-space-lg md:px-margin-lg h-12 flex items-center justify-between border-b border-outline-variant sticky top-0 z-50 bg-surface-container-lowest">
+<div class="flex items-center gap-space-lg">
+<a class="flex items-center gap-space-xs text-headline-sm font-headline-sm font-bold text-on-surface tracking-tight" href="/">
+<span class="material-symbols-outlined text-primary" data-icon="terminal">terminal</span>
+<span>PasteBin</span>
+<span class="ml-space-xs px-1.5 py-0.5 rounded text-label-mono font-label-mono bg-surface-container text-on-surface-variant text-[10px]">v1.4</span>
+</a>
+<!-- Center navigation links -->
+<nav class="hidden md:flex items-center gap-space-md ml-space-md">
+<!-- 'Create Paste' active mapping per JSON -->
+<a class="text-label-md font-label-md text-primary font-semibold border-b-2 border-primary pb-1" href="/">Create Paste</a>
+<a class="text-label-md font-label-md text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="#explore">Explore</a>
+<a class="text-label-md font-label-md text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="#blog">Blog</a>
+<a class="text-label-md font-label-md text-on-surface-variant hover:text-on-surface pb-1 transition-colors duration-150" href="#docs">Docs</a>
+</nav>
+</div>
+<!-- Right Controls -->
+<div class="flex items-center gap-space-sm">
+<button class="hidden sm:flex items-center gap-space-xs px-2 py-1 bg-surface-container border border-outline-variant rounded text-on-surface-variant hover:bg-surface-container-high transition-colors duration-150 text-label-mono font-label-mono" type="button">
+<span class="material-symbols-outlined text-[15px]" data-icon="search">search</span>
+<span>Quick search</span>
+<kbd class="px-1 py-0.5 bg-surface-container-lowest border border-outline-variant rounded text-[9px] text-on-surface">⌘K</kbd>
+</button>
+<button aria-label="Toggle Theme" class="p-1.5 rounded hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<div class="h-4 w-[1px] bg-outline-variant mx-1"></div>
+<a class="px-space-md py-1 text-label-md font-label-md text-on-surface hover:text-primary transition-colors duration-150 font-medium" href="#login">Log In</a>
+<a class="px-space-md py-1 bg-primary text-on-primary rounded text-label-md font-label-md font-medium hover:bg-primary-container active:scale-[0.99] transition-all duration-100" href="#signup">Sign Up</a>
+</div>
+</header>
+<!-- Main Container -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-space-md md:px-margin-lg py-space-lg">
+<!-- Compact Hero Header -->
+<div class="mb-space-lg">
+<h1 class="text-headline-lg font-headline-lg text-on-surface tracking-tight">Share Text and Code Instantly</h1>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">Create a paste, get a secure link, and share it with anyone. Anonymous creation supported.</p>
+</div>
+<!-- Main Editor & Configuration Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Editor Panel (8 Cols Desktop) -->
+<section class="lg:col-span-8 flex flex-col bg-surface-container-lowest border border-outline-variant rounded overflow-hidden shadow-none">
+<!-- Editor Top Toolbar -->
+<div class="h-10 px-space-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-space-sm flex-wrap">
+<div class="flex items-center gap-space-sm">
+<!-- Language Selector -->
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="code">code</span>
+<select class="bg-surface-container-lowest border border-outline-variant rounded px-2 py-0.5 text-label-mono font-label-mono text-on-surface text-[12px] focus:border-primary">
+<option selected="" value="typescript">TypeScript</option>
+<option value="python">Python</option>
+<option value="go">Go</option>
+<option value="rust">Rust</option>
+<option value="javascript">JavaScript</option>
+<option value="bash">Bash</option>
+<option value="json">JSON</option>
+<option value="sql">SQL</option>
+<option value="plaintext">Plain Text</option>
+</select>
+</div>
+<div class="h-4 w-[1px] bg-outline-variant"></div>
+<!-- Filename / Tab Indicator -->
+<div class="flex items-center gap-1.5 px-2 py-0.5 bg-surface-container-lowest border border-outline-variant rounded text-label-mono font-label-mono text-on-surface text-[12px]">
+<span class="material-symbols-outlined text-[14px] text-primary" data-icon="description">description</span>
+<span>untitled.ts</span>
+</div>
+</div>
+<!-- Editor Micro Utilities -->
+<div class="flex items-center gap-space-sm">
+<button class="px-2 py-0.5 text-label-mono font-label-mono text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-transparent rounded text-[11px] flex items-center gap-1" title="Toggle Wrap" type="button">
+<span class="material-symbols-outlined text-[14px]" data-icon="wrap_text">wrap_text</span>
+<span class="hidden sm:inline">Wrap</span>
+</button>
+<span class="text-label-mono font-label-mono text-[11px] text-on-surface-variant border border-outline-variant px-1.5 py-0.5 rounded bg-surface-container-lowest">2 Spaces</span>
+<button class="text-label-mono font-label-mono text-error hover:underline text-[11px] ml-1" title="Clear Editor Canvas" type="button">Clear editor</button>
+</div>
+</div>
+<!-- Editor Canvas with Monospace Line Numbers -->
+<div class="relative flex font-code-md text-code-md min-h-[380px] bg-surface-container-lowest overflow-x-auto">
+<!-- Gutter / Line Numbers -->
+<div class="w-12 select-none border-r border-outline-variant bg-surface-container-low text-right pr-2.5 pt-2 text-outline text-label-mono font-label-mono space-y-0 text-[12px] leading-[22px]">
+<div>1</div>
+<div>2</div>
+<div>3</div>
+<div>4</div>
+<div>5</div>
+<div>6</div>
+<div>7</div>
+<div>8</div>
+<div>9</div>
+<div class="text-primary font-semibold">10</div>
+<div>11</div>
+<div>12</div>
+<div>13</div>
+<div>14</div>
+<div>15</div>
+<div>16</div>
+<div>17</div>
+<div>18</div>
+</div>
+<!-- Code Canvas -->
+<div class="flex-1 p-2 pt-2 text-on-surface font-code-md text-[13px] leading-[22px] whitespace-pre overflow-x-auto">
+<span class="text-on-surface-variant">// Interface specification for ephemeral paste dispatch</span>
+<span class="text-primary font-medium">export interface</span> <span class="text-[#0369a1] font-medium">PastePayload</span> {
+  <span class="text-[#0f766e]">id</span>: <span class="text-primary font-medium">string</span>;
+  <span class="text-[#0f766e]">title</span>?: <span class="text-primary font-medium">string</span>;
+  <span class="text-[#0f766e]">content</span>: <span class="text-primary font-medium">string</span>;
+  <span class="text-[#0f766e]">burnAfterRead</span>: <span class="text-primary font-medium">boolean</span>;
+  <span class="text-[#0f766e]">expiresInSeconds</span>: <span class="text-primary font-medium">number</span>;
+}
+
+<span class="text-primary font-medium">export async function</span> <span class="text-[#0369a1] font-medium">dispatchEphemeralPaste</span>(
+  <span class="text-[#0f766e]">payload</span>: <span class="text-[#0369a1] font-medium">PastePayload</span>
+): <span class="text-primary font-medium">Promise</span>&lt;{ <span class="text-[#0f766e]">url</span>: <span class="text-primary font-medium">string</span>; <span class="text-[#0f766e]">token</span>: <span class="text-primary font-medium">string</span> }&gt; {
+  <span class="text-primary font-medium">const</span> endpoint = <span class="text-[#047857]">"https://pastebin.bond/api/v1/pastes"</span>;
+  <span class="text-primary font-medium">const</span> response = <span class="text-primary font-medium">await</span> fetch(endpoint, {
+    method: <span class="text-[#047857]">"POST"</span>,
+    headers: { <span class="text-[#047857]">"Content-Type"</span>: <span class="text-[#047857]">"application/json"</span> },
+    body: JSON.stringify(payload),
+  });
+  <span class="text-primary font-medium">return await</span> response.json();
+}</div>
+</div>
+<!-- Editor Status Bar Footer -->
+<div class="h-8 px-space-md bg-surface-container-low border-t border-outline-variant flex items-center justify-between text-label-mono font-label-mono text-[11px] text-on-surface-variant">
+<div class="flex items-center gap-space-md">
+<span>UTF-8</span>
+<span>LF</span>
+<span>TypeScript</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span>42 words</span>
+<span>384 chars</span>
+<span class="text-on-surface font-medium">18 lines</span>
+</div>
+</div>
+</section>
+<!-- Paste Settings & Configuration Panel (4 Cols Desktop) -->
+<aside class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded p-space-md space-y-space-md">
+<div class="flex items-center justify-between border-b border-outline-variant pb-space-sm">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Paste Settings</h2>
+<span class="material-symbols-outlined text-outline" data-icon="tune">tune</span>
+</div>
+<!-- Paste Title -->
+<div>
+<label class="block text-label-md font-label-md text-on-surface font-medium mb-1" for="paste-title">Paste Title</label>
+<input class="w-full px-space-sm py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-md font-body-md text-on-surface placeholder:text-outline-variant focus:border-primary" id="paste-title" placeholder="Optional paste title (e.g. deploy_script.sh)" type="text"/>
+</div>
+<!-- Visibility Selector -->
+<div>
+<label class="block text-label-md font-label-md text-on-surface font-medium mb-1">Visibility</label>
+<div class="grid grid-cols-3 gap-1 p-1 bg-surface-container-low border border-outline-variant rounded">
+<label class="cursor-pointer text-center py-1 px-1 rounded text-label-mono font-label-mono text-[11px] text-on-surface-variant hover:text-on-surface has-[:checked]:bg-surface-container-lowest has-[:checked]:text-primary has-[:checked]:font-semibold has-[:checked]:shadow-none has-[:checked]:border has-[:checked]:border-outline-variant transition-all">
+<input class="sr-only" name="visibility" type="radio" value="public"/>
+              Public
+            </label>
+<label class="cursor-pointer text-center py-1 px-1 rounded text-label-mono font-label-mono text-[11px] text-on-surface-variant hover:text-on-surface has-[:checked]:bg-surface-container-lowest has-[:checked]:text-primary has-[:checked]:font-semibold has-[:checked]:shadow-none has-[:checked]:border has-[:checked]:border-outline-variant transition-all">
+<input checked="" class="sr-only" name="visibility" type="radio" value="unlisted"/>
+              Unlisted
+            </label>
+<label class="cursor-pointer text-center py-1 px-1 rounded text-label-mono font-label-mono text-[11px] text-on-surface-variant hover:text-on-surface has-[:checked]:bg-surface-container-lowest has-[:checked]:text-primary has-[:checked]:font-semibold has-[:checked]:shadow-none has-[:checked]:border has-[:checked]:border-outline-variant transition-all">
+<input class="sr-only" name="visibility" type="radio" value="private"/>
+              Private
+            </label>
+</div>
+<p class="text-label-mono font-label-mono text-[10px] text-on-surface-variant mt-1">Unlisted pastes won't appear in explore or search indexes.</p>
+</div>
+<!-- Expiration Options -->
+<div>
+<label class="block text-label-md font-label-md text-on-surface font-medium mb-1" for="paste-expiration">Expiration</label>
+<select class="w-full px-space-sm py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-md font-body-md text-on-surface focus:border-primary" id="paste-expiration">
+<option value="never">Never</option>
+<option value="10m">10 Minutes</option>
+<option value="1h">1 Hour</option>
+<option selected="" value="1d">1 Day</option>
+<option value="7d">7 Days</option>
+<option value="30d">30 Days</option>
+<option value="burn">Burn after reading</option>
+</select>
+</div>
+<!-- Password Protection -->
+<div class="border-t border-outline-variant pt-space-sm space-y-2">
+<div class="flex items-center justify-between">
+<label class="text-label-md font-label-md text-on-surface font-medium flex items-center gap-1.5 cursor-pointer" for="password-toggle">
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="lock">lock</span>
+              Protect with password
+            </label>
+<input class="h-4 w-4 rounded border-outline text-primary focus:ring-0" id="password-toggle" type="checkbox"/>
+</div>
+<div class="relative">
+<input class="w-full px-space-sm py-1 bg-surface-container-low border border-outline-variant rounded text-body-sm font-body-sm text-on-surface placeholder:text-outline-variant focus:border-primary pr-8" placeholder="Enter paste passphrase" type="password"/>
+<button aria-label="Reveal password" class="absolute right-2 top-1.5 text-outline hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="visibility">visibility</span>
+</button>
+</div>
+</div>
+<!-- Burn After Reading -->
+<div class="border-t border-outline-variant pt-space-sm">
+<label class="flex items-start gap-2 cursor-pointer">
+<input class="h-4 w-4 mt-0.5 rounded border-outline text-primary focus:ring-0" type="checkbox"/>
+<div>
+<span class="block text-label-md font-label-md font-medium text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-error text-[16px]" data-icon="local_fire_department">local_fire_department</span>
+                Burn after reading
+              </span>
+<span class="block text-label-mono font-label-mono text-[10px] text-on-surface-variant leading-tight mt-0.5">Paste self-destructs immediately after first successful read.</span>
+</div>
+</label>
+</div>
+<!-- Allow Duplication / Forking -->
+<div>
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="h-4 w-4 rounded border-outline text-primary focus:ring-0" type="checkbox"/>
+<span class="text-body-sm font-body-sm text-on-surface">Allow Duplication / Forking</span>
+</label>
+</div>
+<!-- Anonymous Management Callout Note -->
+<div class="p-2.5 bg-surface-container border border-outline-variant rounded flex items-start gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px] mt-0.5" data-icon="info">info</span>
+<p class="text-label-mono font-label-mono text-[11px] text-on-surface-variant leading-relaxed">
+<strong class="text-on-surface font-semibold">Anonymous paste:</strong> A management token will be generated on the next screen to edit or delete this paste.
+          </p>
+</div>
+<!-- Main Action CTA -->
+<div class="pt-1">
+<button class="w-full py-2.5 px-space-md bg-primary hover:bg-primary-container text-on-primary font-headline-sm text-headline-sm rounded flex items-center justify-center gap-2 active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="send">send</span>
+<span>Create Paste</span>
+<span class="text-[11px] font-label-mono font-normal opacity-80">(Ctrl + Enter)</span>
+</button>
+</div>
+</aside>
+</div>
+<!-- Below-the-fold Utilitarian Sections -->
+<div class="mt-margin-lg space-y-margin-lg">
+<!-- Section 1: How It Works (Utilitarian 3-step grid) -->
+<section class="border border-outline-variant rounded p-space-lg bg-surface-container-lowest">
+<h3 class="text-headline-sm font-headline-sm text-on-surface tracking-tight mb-space-md">How It Works</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="p-space-md bg-surface-container-low border border-outline-variant rounded">
+<div class="text-label-mono font-label-mono text-primary font-semibold text-[12px] mb-1">01 / INPUT</div>
+<h4 class="text-body-lg font-body-lg font-semibold text-on-surface mb-1">Paste your content</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Dump raw source code, log stack traces, JSON blobs, or Markdown notes with zero preprocessing friction.</p>
+</div>
+<div class="p-space-md bg-surface-container-low border border-outline-variant rounded">
+<div class="text-label-mono font-label-mono text-primary font-semibold text-[12px] mb-1">02 / SECURE</div>
+<h4 class="text-body-lg font-body-lg font-semibold text-on-surface mb-1">Configure visibility &amp; expiry</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Set timed expirations, end-to-end passphrase encryption, or one-time ephemeral burn triggers.</p>
+</div>
+<div class="p-space-md bg-surface-container-low border border-outline-variant rounded">
+<div class="text-label-mono font-label-mono text-primary font-semibold text-[12px] mb-1">03 / DELIVER</div>
+<h4 class="text-body-lg font-body-lg font-semibold text-on-surface mb-1">Share instant link</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Transmit via clean canonical URLs, curl-compatible raw API endpoints, or downloadable code files.</p>
+</div>
+</div>
+</section>
+<!-- Section 2: Recently Shared Public Pastes (High-Density Utilitarian Developer Table) -->
+<section class="border border-outline-variant rounded bg-surface-container-lowest overflow-hidden" id="explore">
+<div class="p-space-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline" data-icon="terminal">terminal</span>
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Recently Shared Public Pastes</h3>
+</div>
+<a class="text-label-mono font-label-mono text-primary hover:underline text-[12px] flex items-center gap-1" href="#explore">
+<span>View all in Explore</span>
+<span class="material-symbols-outlined text-[14px]" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container text-label-mono font-label-mono text-[11px] text-on-surface-variant uppercase">
+<th class="py-2.5 px-space-md">Title</th>
+<th class="py-2.5 px-space-md">Syntax / Language</th>
+<th class="py-2.5 px-space-md">Created</th>
+<th class="py-2.5 px-space-md">Views</th>
+<th class="py-2.5 px-space-md text-right">Quick Link</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-code-sm text-[12px]">
+<tr class="hover:bg-surface-container-low transition-colors duration-100">
+<td class="py-2.5 px-space-md font-medium text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-outline" data-icon="article">article</span>
+<a class="hover:text-primary hover:underline" href="#view">nginx-reverse-proxy.conf</a>
+</td>
+<td class="py-2.5 px-space-md text-on-surface-variant">
+<span class="px-1.5 py-0.5 rounded border border-outline-variant text-[10px] bg-surface">Nginx</span>
+</td>
+<td class="py-2.5 px-space-md text-outline">4m ago</td>
+<td class="py-2.5 px-space-md text-on-surface-variant">12 views</td>
+<td class="py-2.5 px-space-md text-right">
+<a class="text-label-mono font-label-mono text-primary hover:underline text-[11px]" href="#copy">pastebin.bond/p/x94g2</a>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-100">
+<td class="py-2.5 px-space-md font-medium text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-outline" data-icon="article">article</span>
+<a class="hover:text-primary hover:underline" href="#view">docker-compose-pg.yml</a>
+</td>
+<td class="py-2.5 px-space-md text-on-surface-variant">
+<span class="px-1.5 py-0.5 rounded border border-outline-variant text-[10px] bg-surface">YAML</span>
+</td>
+<td class="py-2.5 px-space-md text-outline">18m ago</td>
+<td class="py-2.5 px-space-md text-on-surface-variant">45 views</td>
+<td class="py-2.5 px-space-md text-right">
+<a class="text-label-mono font-label-mono text-primary hover:underline text-[11px]" href="#copy">pastebin.bond/p/k73f9</a>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-100">
+<td class="py-2.5 px-space-md font-medium text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-outline" data-icon="article">article</span>
+<a class="hover:text-primary hover:underline" href="#view">auth-middleware.go</a>
+</td>
+<td class="py-2.5 px-space-md text-on-surface-variant">
+<span class="px-1.5 py-0.5 rounded border border-outline-variant text-[10px] bg-surface">Go</span>
+</td>
+<td class="py-2.5 px-space-md text-outline">34m ago</td>
+<td class="py-2.5 px-space-md text-on-surface-variant">89 views</td>
+<td class="py-2.5 px-space-md text-right">
+<a class="text-label-mono font-label-mono text-primary hover:underline text-[11px]" href="#copy">pastebin.bond/p/w28b1</a>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors duration-100">
+<td class="py-2.5 px-space-md font-medium text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-outline" data-icon="article">article</span>
+<a class="hover:text-primary hover:underline" href="#view">kernel-panic-dump.log</a>
+</td>
+<td class="py-2.5 px-space-md text-on-surface-variant">
+<span class="px-1.5 py-0.5 rounded border border-outline-variant text-[10px] bg-surface">Plain Text</span>
+</td>
+<td class="py-2.5 px-space-md text-outline">1h ago</td>
+<td class="py-2.5 px-space-md text-on-surface-variant">134 views</td>
+<td class="py-2.5 px-space-md text-right">
+<a class="text-label-mono font-label-mono text-primary hover:underline text-[11px]" href="#copy">pastebin.bond/p/m01q8</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Section 3: Compact Developer FAQ Accordion / Grid -->
+<section class="border border-outline-variant rounded p-space-lg bg-surface-container-lowest">
+<h3 class="text-headline-sm font-headline-sm text-on-surface mb-space-md">Frequently Asked Questions</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="space-y-1">
+<h4 class="text-body-md font-body-md font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="help">help</span>
+              What is burn-after-reading?
+            </h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Burn-after-reading ensures the paste data is hard-purged from memory and storage the exact millisecond it is first requested by any recipient client.</p>
+</div>
+<div class="space-y-1">
+<h4 class="text-body-md font-body-md font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="account_circle">account_circle</span>
+              Do I need an account?
+            </h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">No account is needed for standard, unlisted, or ephemeral pastes. You receive an admin management token to mutate or purge your anonymous post.</p>
+</div>
+<div class="space-y-1">
+<h4 class="text-body-md font-body-md font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="timer">timer</span>
+              How long do pastes last?
+            </h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Pastes default to 1 day expiration unless configured otherwise. Available ranges span from 10 minutes to indefinite persistence (with free account authentication).</p>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Shared Footer (JSON Conformance) -->
+<footer class="w-full py-space-xl px-space-lg md:px-margin-lg border-t border-outline-variant bg-surface mt-auto">
+<div class="max-w-[1440px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<!-- Left Branding & Notice -->
+<div class="space-y-1">
+<div class="flex items-center gap-space-xs text-headline-sm font-headline-sm font-bold text-on-surface">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="terminal">terminal</span>
+<span>PasteBin</span>
+<span class="text-label-mono font-label-mono text-outline font-normal text-[11px] ml-1">pastebin.bond</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+          © 2025 PasteBin Inc. All rights reserved. Zero-clutter utilitarian text sharing.
+        </p>
+</div>
+<!-- Right Footer Links Cluster & Operational Pill -->
+<div class="flex flex-col md:flex-row items-start md:items-center gap-space-lg">
+<div class="flex flex-wrap items-center gap-space-md text-label-mono font-label-mono text-[12px]">
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#api">API</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#cli">CLI</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#documentation">Documentation</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#status">Status</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#terms">Terms of Service</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#privacy">Privacy</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#changelog">Changelog</a>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container border border-outline-variant text-[11px] font-label-mono text-on-surface-variant">
+<span class="h-2 w-2 rounded-full bg-tertiary"></span>
+<span>All systems operational</span>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

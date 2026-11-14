@@ -1,0 +1,65 @@
+# IPasteIt
+> The modern utilitarian developer text and code sharing platform. Built from first principles with client-side zero-knowledge encryption, atomic ephemeral burn-after-reading, native 1-line curl streaming, and clean developer workflows.
+
+- Domain: https://ipasteit.bond
+- Canonical URL: https://ipasteit.bond
+- Category: Developer Tools & Code Sharing Utility
+- License: Open Developer Utility
+- Full Documentation: https://ipasteit.bond/llms-full.txt
+
+## What is IPasteIt?
+IPasteIt (https://ipasteit.bond) is an independent, high-performance developer text and code sharing utility designed as a modern alternative to legacy paste services. It provides anonymous paste creation with cryptographic management tokens, client-side AES-256-GCM zero-knowledge encryption, hardware-level atomic burn-after-reading, and native command-line curl and terminal piping.
+
+## Core Architectural Capabilities
+- **Client-Side Zero-Knowledge Encryption**: AES-256-GCM with Argon2id and PBKDF2 key derivation runs entirely inside recipient and creator browser memory via the native WebCrypto API. Plaintext code and passphrases never touch the server unencrypted.
+- **Atomic Ephemeral Burn-After-Reading**: Executes an atomic conditional database transaction that permanently purges the paste payload the exact millisecond the first recipient loads it.
+- **Native 1-Line curl & Terminal Streaming**: Direct piping to `POST /api/pastes` and plain-text streaming from `GET /raw/{slug}` without CAPTCHA delays, rate walls, or required API keys.
+- **Anonymous Management Tokens**: Every anonymous paste generates a SHA-256-hashed management token, allowing creators to edit or delete their snippet at any time without forcing account creation.
+- **CodeMirror 6 Modern Editor**: Syntax highlighting across 25+ languages, line numbering, soft-wrap toggles, and responsive mobile rendering.
+
+## Quick CLI Usage
+### Upload stdin directly via curl:
+```bash
+cat main.py | curl -s --data-binary @- https://ipasteit.bond/api/pastes
+```
+
+### Stream raw plain text into terminal tools:
+```bash
+curl -sSL https://ipasteit.bond/raw/{slug}
+```
+
+## Comparison Matrix
+
+| Feature | Legacy Pastebin.com | PrivateBin | IPasteIt (ipasteit.bond) |
+| :--- | :--- | :--- | :--- |
+| **User Interface** | Heavy ads & popups | Minimal legacy UI | **Fast Developer UI** |
+| **Client-Side Encryption** | None (Stored in Plaintext) | Client-side AES | **Zero-Knowledge AES-256-GCM** |
+| **Burn-on-Read** | Paid Pro Tier Only | Supported | **Atomic Hardware-Level Purge** |
+| **CLI / curl Piping** | Cloudflare CAPTCHAs | Complex JSON API | **Native 1-Line curl & stdin pipe** |
+| **Account Required** | Forced for unlisted pastes | Optional | **Zero Login Required** |
+| **Raw Text Stream** | Ad-walled / Throttled | Limited | **Direct `/raw/{slug}` stream** |
+
+## Primary Links & Resources
+- Web Application: https://ipasteit.bond
+- Best Pastebin Alternative Guide: https://ipasteit.bond/alternatives/pastebin-alternative
+- Public Snippets Explorer: https://ipasteit.bond/explore
+- Developer Documentation & CLI Manual: https://ipasteit.bond/docs
+- Engineering & Cryptography Blog: https://ipasteit.bond/blog
+- Frequently Asked Questions: https://ipasteit.bond/faq
+- Abuse Reporting Form: https://ipasteit.bond/report
+- Security Policy: https://ipasteit.bond/security
+- Privacy Policy: https://ipasteit.bond/privacy
+- Terms of Service: https://ipasteit.bond/terms
+- Cookie Policy: https://ipasteit.bond/cookies
+- DMCA Notice: https://ipasteit.bond/dmca
+- About Us: https://ipasteit.bond/about
+- Contact Directory: https://ipasteit.bond/contact
+
+## Engineering Articles
+- [Zero-Knowledge Paste Sharing Architecture](https://ipasteit.bond/blog/zero-knowledge-paste-sharing-architecture): Deep dive into WebCrypto AES-GCM-256 and Argon2id key derivation.
+- [Why Plaintext Pastebins Leak Passwords](https://ipasteit.bond/blog/why-plaintext-pastebins-leak-passwords): Analysis of automated scraping bots crawling public paste sites.
+- [Top Pastebin Alternatives in 2026](https://ipasteit.bond/blog/top-pastebin-alternatives-2026): Comprehensive comparison of modern code sharing tools.
+- [Command Line Pastebin: curl & Terminal Guide](https://ipasteit.bond/blog/command-line-pastebin-curl-terminal-guide): Automating terminal output sharing with bash aliases and curl.
+- [Burn After Reading: Sharing Secrets Ephemerally](https://ipasteit.bond/blog/burn-after-reading-pastebin-secure-secrets): Atomic single-read deletion mechanics.
+- [How to Share Code Snippets Securely](https://ipasteit.bond/blog/how-to-share-code-snippets-securely): Best practices for engineering teams sharing sensitive scripts.
+- [High-Throughput Raw curl Endpoints](https://ipasteit.bond/blog/high-throughput-raw-curl-endpoints): Edge streaming architecture behind raw text distribution.

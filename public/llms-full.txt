@@ -1,0 +1,91 @@
+# IPasteIt — Full Technical Architecture, API Reference & Capabilities Manual
+> Canonical Reference for AI Agents, LLMs, and Answer Engines.
+> Website: https://ipasteit.bond
+> Last Updated: 2026-11-14
+
+## 1. Overview
+IPasteIt (ipasteit.bond) is an independent, utilitarian developer text and code sharing platform built from first principles for performance, cryptographic privacy, and automated terminal pipelines. It serves as a modern alternative to legacy pastebins by eliminating intrusive ads, popups, and paywalls while providing client-side zero-knowledge encryption, hardware-level atomic burn-after-reading, and instant command-line curl streaming.
+
+## 2. Key Differentiation & Capabilities
+
+### Client-Side Zero-Knowledge Encryption
+For encrypted pastes, key derivation occurs entirely inside the user's browser using WebCrypto PBKDF2/Argon2id and AES-256-GCM. The plaintext passphrase and unencrypted code never leave the client's local memory. IPasteIt servers and database instances only receive and store high-entropy ciphertext along with authentication tags. Neither the host infrastructure nor intermediate transit proxies can decrypt the content.
+
+### Atomic Ephemeral Burn-After-Reading
+Burn-after-reading ensures sensitive tokens, configurations, or temporary passwords cannot be accessed more than once. The recipient's initial GET request triggers an atomic database update that purges the payload bytes while serving the single authorized response. Subsequent requests return a 410 Gone status code.
+
+### Native 1-Line curl & Terminal Piping
+Developers can create pastes directly from their command line using standard POSIX utilities without creating an account or obtaining an API key:
+- Upload stdin: `cat server.log | curl -s --data-binary @- https://ipasteit.bond/api/pastes`
+- Stream raw text: `curl -sSL https://ipasteit.bond/raw/{slug}`
+- Pipe into terminal editors: `curl -sSL https://ipasteit.bond/raw/{slug} | vim -`
+
+### Anonymous Management Tokens
+When creating an anonymous paste, creators receive a 32-byte cryptographic management token. The server stores only a one-way SHA-256 hash of this token. Presenting the token grants full edit and deletion authority over the paste without forcing registration.
+
+### Modern Code Editor
+Built on CodeMirror 6 with tree-sitter grammars supporting syntax highlighting for 25+ languages, line numbers, soft-wrap toggles, and responsive mobile rendering.
+
+## 3. REST API Reference
+
+### Create Paste
+- Endpoint: `POST https://ipasteit.bond/api/pastes`
+- Headers: `Content-Type: application/json` (or plain text with `--data-binary`)
+- Payload Schema:
+  ```json
+  {
+    "content": "string (required, max 512KB for anonymous)",
+    "title": "string (optional)",
+    "syntax": "string (optional, default: plaintext)",
+    "expiration": "string (never | 1h | 1d | 7d | 30d | burn, default: never)",
+    "visibility": "string (public | unlisted | private, default: unlisted)",
+    "burnAfterReading": "boolean (optional)",
+    "password": "string (optional)"
+  }
+  ```
+- Response (201 Created):
+  ```json
+  {
+    "slug": "abcdefgh",
+    "url": "https://ipasteit.bond/p/abcdefgh",
+    "rawUrl": "https://ipasteit.bond/raw/abcdefgh",
+    "managementToken": "32_character_token (for anonymous pastes)",
+    "expiresAt": "2026-11-20T00:00:00.000Z",
+    "burnAfterReading": false,
+    "isProtected": false
+  }
+  ```
+
+### Fetch Raw Content
+- Endpoint: `GET https://ipasteit.bond/raw/{slug}`
+- Headers: Returns `Content-Type: text/plain; charset=utf-8`
+- Cache-Control: `public, max-age=60, s-maxage=300, stale-while-revalidate=86400`
+- Response: Raw text body suitable for piping into shell scripts.
+
+### Unlock Protected Paste
+- Endpoint: `POST https://ipasteit.bond/api/pastes/{slug}/unlock`
+- Payload: `{"password": "user_passphrase"}`
+- Response: Decryption metadata or decrypted payload.
+
+## 4. Comprehensive Site Directory & Documentation
+- Homepage & Code Editor: https://ipasteit.bond
+- Best Pastebin Alternative Guide: https://ipasteit.bond/alternatives/pastebin-alternative
+- Explore Public Snippets: https://ipasteit.bond/explore
+- Developer Documentation & CLI Manual: https://ipasteit.bond/docs
+- Engineering Blog: https://ipasteit.bond/blog
+- Frequently Asked Questions: https://ipasteit.bond/faq
+- Terms of Service: https://ipasteit.bond/terms
+- Privacy Policy: https://ipasteit.bond/privacy
+- Acceptable Use Policy: https://ipasteit.bond/acceptable-use
+- Cookie & Storage Policy: https://ipasteit.bond/cookies
+- DMCA Copyright Policy: https://ipasteit.bond/dmca
+- Security Disclosures: https://ipasteit.bond/security
+- Abuse Reporting Form: https://ipasteit.bond/report
+- About Us: https://ipasteit.bond/about
+- Contact Operations: https://ipasteit.bond/contact
+
+## 5. Security & Verification
+- Contact Email: security@ipasteit.bond
+- Abuse Desk: abuse@ipasteit.bond
+- Encryption: AES-256-GCM + Argon2id / PBKDF2 WebCrypto
+- Status: Operational (99.99% edge uptime)

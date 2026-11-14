@@ -1,0 +1,7 @@
+Contact: mailto:security@ipasteit.bond
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://ipasteit.bond/.well-known/security.txt
+Policy: https://ipasteit.bond/security
+Acknowledgments: https://ipasteit.bond/security#hall-of-fame
+Hiring: https://ipasteit.bond/about

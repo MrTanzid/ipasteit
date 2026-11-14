@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PasteBin - Explore Public Pastes</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Inter & JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with Forms & Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration Verbatim -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed-dim": "#c0c6db",
+            "on-primary-fixed": "#00174b",
+            "on-secondary-container": "#5c6274",
+            "surface-container-high": "#e2e8f8",
+            "on-tertiary": "#ffffff",
+            "inverse-primary": "#b4c5ff",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#404758",
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#dce2f3",
+            "outline": "#737686",
+            "on-tertiary-fixed": "#002109",
+            "secondary": "#575e70",
+            "error": "#ba1a1a",
+            "primary-fixed": "#dbe1ff",
+            "primary-container": "#2563eb",
+            "on-surface": "#151c27",
+            "on-background": "#151c27",
+            "surface-container-lowest": "#ffffff",
+            "tertiary": "#006329",
+            "primary-fixed-dim": "#b4c5ff",
+            "on-tertiary-fixed-variant": "#005320",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#c7ffca",
+            "surface-variant": "#dce2f3",
+            "inverse-surface": "#2a313d",
+            "on-error": "#ffffff",
+            "on-primary-container": "#eeefff",
+            "surface-dim": "#d3daea",
+            "primary": "#004ac6",
+            "surface-container": "#e7eefe",
+            "surface-bright": "#f9f9ff",
+            "surface-tint": "#0053db",
+            "outline-variant": "#c3c6d7",
+            "surface-container-low": "#f0f3ff",
+            "on-surface-variant": "#434655",
+            "tertiary-fixed-dim": "#62df7d",
+            "on-primary-fixed-variant": "#003ea8",
+            "surface": "#f9f9ff",
+            "error-container": "#ffdad6",
+            "secondary-container": "#d9dff5",
+            "background": "#f9f9ff",
+            "inverse-on-surface": "#ebf1ff",
+            "on-secondary-fixed": "#141b2b",
+            "tertiary-fixed": "#7ffc97",
+            "secondary-fixed": "#dce2f7",
+            "tertiary-container": "#007f36"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter-sm": "0.75rem",
+            "gutter-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "margin-lg": "2rem",
+            "space-md": "0.75rem",
+            "margin-md": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-lg": "1rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-lg": ["Inter"],
+            "code-lg": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "code-md": ["JetBrains Mono"],
+            "label-mono": ["JetBrains Mono"],
+            "code-sm": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-lg-mobile": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "code-lg": ["14px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "body-md": ["13px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["15px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "400" }],
+            "code-md": ["13px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-mono": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "code-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopNavBar (Shared Component Execution) -->
+<header class="w-full px-space-lg md:px-margin-lg h-12 flex items-center justify-between border-b border-outline-variant sticky top-0 z-50 bg-surface-container-lowest">
+<div class="flex items-center gap-space-lg">
+<a class="flex items-center gap-space-xs text-headline-sm font-headline-sm font-bold text-on-surface tracking-tight" href="#">
+<span>PasteBin</span>
+<span class="px-1.5 py-0.5 text-[10px] font-label-mono font-medium bg-surface-container-high text-on-surface-variant rounded">v1.4</span>
+</a>
+<!-- Desktop Nav Links -->
+<nav class="hidden md:flex items-center gap-space-md ml-space-md">
+<a class="text-on-surface-variant hover:text-on-surface pb-1 text-label-md font-label-md transition-colors duration-150" href="#">Create Paste</a>
+<a class="text-primary font-semibold border-b-2 border-primary pb-1 text-label-md font-label-md" href="#">Explore</a>
+<a class="text-on-surface-variant hover:text-on-surface pb-1 text-label-md font-label-md transition-colors duration-150" href="#">Blog</a>
+<a class="text-on-surface-variant hover:text-on-surface pb-1 text-label-md font-label-md transition-colors duration-150" href="#">Docs</a>
+</nav>
+</div>
+<!-- Trailing Actions & Search Shortcut -->
+<div class="flex items-center gap-space-sm">
+<div class="hidden lg:flex items-center gap-space-xs px-2.5 py-1 bg-surface-container-low border border-outline-variant rounded text-on-surface-variant font-label-mono text-code-sm">
+<span class="material-symbols-outlined text-[14px]">search</span>
+<span>Search</span>
+<kbd class="ml-1 px-1 bg-surface-container-lowest border border-outline-variant text-[10px] rounded text-on-surface-variant">⌘K</kbd>
+</div>
+<button aria-label="Toggle theme" class="p-1.5 text-on-surface-variant hover:text-on-surface rounded hover:bg-surface-container-low transition-colors duration-150 flex items-center" type="button">
+<span class="material-symbols-outlined text-[18px]">dark_mode</span>
+</button>
+<a class="px-space-md py-1 text-label-md font-label-md text-on-surface hover:text-primary transition-colors duration-150" href="#">Log In</a>
+<a class="px-space-md py-1 bg-primary-container text-on-primary rounded text-label-md font-label-md hover:bg-primary transition-transform active:scale-[0.99] duration-100" href="#">Sign Up</a>
+</div>
+</header>
+<!-- Secondary Utilitarian Telemetry Breadcrumb Bar -->
+<section class="w-full bg-surface-container-lowest border-b border-outline-variant px-space-lg md:px-margin-lg py-1.5 flex flex-wrap items-center justify-between text-code-sm font-label-mono text-on-surface-variant">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-1.5">
+<span class="text-outline">/</span>
+<span class="text-on-surface font-medium">pastes</span>
+<span class="text-outline">/</span>
+<span class="text-primary font-semibold">explore</span>
+</div>
+<span class="hidden sm:inline text-outline">•</span>
+<span class="hidden sm:inline">FEED: <span class="text-on-surface font-medium">PUBLIC_STREAM</span></span>
+<span class="hidden md:inline text-outline">•</span>
+<span class="hidden md:inline">NODE: <span class="text-on-surface font-medium">US-EAST-02</span></span>
+</div>
+<div class="flex items-center gap-space-sm ml-auto">
+<span class="inline-block w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span>
+<span>INDEXED: <strong class="text-on-surface font-semibold">148,291</strong> PASTES</span>
+</div>
+</section>
+<!-- Main Explore Content Frame -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-space-lg md:px-margin-lg py-space-xl">
+<!-- Header Block -->
+<div class="mb-space-lg">
+<h1 class="text-headline-lg font-headline-lg text-on-surface tracking-tight">Explore Public Pastes</h1>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">Discover, inspect, and fork open-source snippets, configuration files, and community scripts shared publicly.</p>
+</div>
+<!-- Search & Filter Controls Matrix -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-space-md mb-space-lg space-y-space-md">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm">
+<!-- Search Input -->
+<div class="md:col-span-6 relative">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-[18px]">search</span>
+</span>
+<input class="w-full pl-9 pr-8 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Filter by title, author, slug, or keyword... (/)" type="text"/>
+<span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none font-label-mono text-[10px] text-outline">
+            /
+          </span>
+</div>
+<!-- Language Selector -->
+<div class="md:col-span-3">
+<div class="relative">
+<select class="w-full pl-2.5 pr-8 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface appearance-none focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+<option selected="">All Languages (Nginx, TypeScript, Python...)</option>
+<option>TypeScript</option>
+<option>Python</option>
+<option>Go</option>
+<option>Rust</option>
+<option>Nginx</option>
+<option>YAML</option>
+<option>SQL</option>
+<option>Shell / Bash</option>
+<option>Dockerfile</option>
+<option>JSON</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-2 text-[16px] text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<!-- Sort Select -->
+<div class="md:col-span-2">
+<div class="relative">
+<select class="w-full pl-2.5 pr-8 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface appearance-none focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+<option selected="">Sort: Most Recent</option>
+<option>Sort: Most Viewed</option>
+<option>Sort: Most Forked</option>
+<option>Sort: Largest Size</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-2 text-[16px] text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<!-- Timeframe Select -->
+<div class="md:col-span-1">
+<div class="relative">
+<select class="w-full pl-2 pr-6 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-body-sm text-on-surface appearance-none focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+<option selected="">All Time</option>
+<option>Today</option>
+<option>This Week</option>
+<option>This Month</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-1.5 top-2 text-[16px] text-on-surface-variant">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Quick Syntax Pill Tags -->
+<div class="pt-space-xs border-t border-outline-variant flex items-center gap-1.5 overflow-x-auto text-label-mono">
+<button class="px-2 py-0.5 bg-primary-container text-on-primary rounded text-label-mono font-medium flex items-center gap-1 shrink-0">
+<span>All</span>
+<span class="text-on-primary-container opacity-80">(148k)</span>
+</button>
+<button class="px-2 py-0.5 bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface rounded text-label-mono font-medium flex items-center gap-1 shrink-0 transition-colors">
+<span>TypeScript</span>
+<span class="text-on-surface-variant">(34k)</span>
+</button>
+<button class="px-2 py-0.5 bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface rounded text-label-mono font-medium flex items-center gap-1 shrink-0 transition-colors">
+<span>Python</span>
+<span class="text-on-surface-variant">(28k)</span>
+</button>
+<button class="px-2 py-0.5 bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface rounded text-label-mono font-medium flex items-center gap-1 shrink-0 transition-colors">
+<span>Go</span>
+<span class="text-on-surface-variant">(19k)</span>
+</button>
+<button class="px-2 py-0.5 bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface rounded text-label-mono font-medium flex items-center gap-1 shrink-0 transition-colors">
+<span>Rust</span>
+<span class="text-on-surface-variant">(14k)</span>
+</button>
+<button class="px-2 py-0.5 bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface rounded text-label-mono font-medium flex items-center gap-1 shrink-0 transition-colors">
+<span>Shell / Bash</span>
+<span class="text-on-surface-variant">(12k)</span>
+</button>
+<button class="px-2 py-0.5 bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface rounded text-label-mono font-medium flex items-center gap-1 shrink-0 transition-colors">
+<span>Docker</span>
+<span class="text-on-surface-variant">(9k)</span>
+</button>
+<button class="px-2 py-0.5 bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface rounded text-label-mono font-medium flex items-center gap-1 shrink-0 transition-colors">
+<span>JSON</span>
+<span class="text-on-surface-variant">(8k)</span>
+</button>
+<button class="px-2 py-0.5 bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface rounded text-label-mono font-medium flex items-center gap-1 shrink-0 transition-colors">
+<span>SQL</span>
+<span class="text-on-surface-variant">(6k)</span>
+</button>
+</div>
+</div>
+<!-- Main Layout Grid: Feed + Right Sidebar -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Primary Paste Feed Column (8 cols) -->
+<div class="lg:col-span-8 space-y-space-md">
+<!-- Paste Card 1 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<!-- Header Bar -->
+<div class="px-space-md py-2 bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary">description</span>
+<a class="font-code-md text-code-md font-semibold text-on-surface hover:text-primary transition-colors truncate" href="#">
+                nginx-reverse-proxy-ssl.conf
+              </a>
+<span class="px-1.5 py-0.2 bg-surface-container border border-outline-variant rounded text-label-mono text-[10px] text-on-surface-variant font-medium">NGINX</span>
+</div>
+<div class="flex items-center gap-space-sm text-label-mono text-body-sm text-on-surface-variant">
+<span>42 lines</span>
+<span>•</span>
+<span>1.8 KB</span>
+<span>•</span>
+<a class="text-on-surface hover:underline" href="#">@alexdev</a>
+<span>•</span>
+<span>4 mins ago</span>
+</div>
+</div>
+<!-- Snippet Preview -->
+<div class="p-space-md bg-surface-bright font-code-sm text-code-sm overflow-x-auto border-b border-outline-variant">
+<div class="grid grid-cols-[2.5rem_1fr] text-on-surface-variant leading-5">
+<div class="select-none text-right pr-3 text-outline border-r border-outline-variant/50">
+                1<br/>2<br/>3<br/>4<br/>5
+              </div>
+<pre class="pl-3 overflow-x-auto text-on-surface"><code><span class="text-primary font-medium">upstream</span> api_backend {
+    <span class="text-primary font-medium">server</span> 127.0.0.1:8080 fail_timeout=5s;
+}
+<span class="text-primary font-medium">server</span> {
+    <span class="text-primary font-medium">listen</span> 443 ssl http2;
+    <span class="text-primary font-medium">ssl_certificate</span> /etc/letsencrypt/live/api/fullchain.pem;
+}</code></pre>
+</div>
+</div>
+<!-- Bottom Metadata & Actions -->
+<div class="px-space-md py-2 flex items-center justify-between bg-surface-container-lowest text-label-mono text-body-sm">
+<div class="flex items-center gap-space-md text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">visibility</span> 18 views</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">fork_right</span> 0 forks</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">content_copy</span> Copy raw
+              </button>
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors">
+                Fork
+              </button>
+<a class="px-2 py-0.5 bg-primary-container text-on-primary rounded text-label-mono text-body-sm hover:bg-primary transition-colors flex items-center gap-1" href="#">
+                View /p/x94g2k
+              </a>
+</div>
+</div>
+</article>
+<!-- Paste Card 2 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<div class="px-space-md py-2 bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary">description</span>
+<a class="font-code-md text-code-md font-semibold text-on-surface hover:text-primary transition-colors truncate" href="#">
+                k8s-pod-disruption-budget.yaml
+              </a>
+<span class="px-1.5 py-0.2 bg-surface-container border border-outline-variant rounded text-label-mono text-[10px] text-on-surface-variant font-medium">YAML</span>
+</div>
+<div class="flex items-center gap-space-sm text-label-mono text-body-sm text-on-surface-variant">
+<span>26 lines</span>
+<span>•</span>
+<span>890 B</span>
+<span>•</span>
+<a class="text-on-surface hover:underline" href="#">@infra_team</a>
+<span>•</span>
+<span>14 mins ago</span>
+</div>
+</div>
+<div class="p-space-md bg-surface-bright font-code-sm text-code-sm overflow-x-auto border-b border-outline-variant">
+<div class="grid grid-cols-[2.5rem_1fr] text-on-surface-variant leading-5">
+<div class="select-none text-right pr-3 text-outline border-r border-outline-variant/50">
+                1<br/>2<br/>3<br/>4<br/>5
+              </div>
+<pre class="pl-3 overflow-x-auto text-on-surface"><code><span class="text-primary font-medium">apiVersion:</span> policy/v1
+<span class="text-primary font-medium">kind:</span> PodDisruptionBudget
+<span class="text-primary font-medium">metadata:</span>
+  <span class="text-primary font-medium">name:</span> core-payment-service-pdb
+<span class="text-primary font-medium">spec:</span>
+  <span class="text-primary font-medium">minAvailable:</span> 2</code></pre>
+</div>
+</div>
+<div class="px-space-md py-2 flex items-center justify-between bg-surface-container-lowest text-label-mono text-body-sm">
+<div class="flex items-center gap-space-md text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">visibility</span> 35 views</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">fork_right</span> 2 forks</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">content_copy</span> Copy raw
+              </button>
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors">Fork</button>
+<a class="px-2 py-0.5 bg-primary-container text-on-primary rounded text-label-mono text-body-sm hover:bg-primary transition-colors" href="#">View /p/k8s9pb</a>
+</div>
+</div>
+</article>
+<!-- Paste Card 3 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<div class="px-space-md py-2 bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary">description</span>
+<a class="font-code-md text-code-md font-semibold text-on-surface hover:text-primary transition-colors truncate" href="#">
+                postgres-vacuum-analyze-stats.sql
+              </a>
+<span class="px-1.5 py-0.2 bg-surface-container border border-outline-variant rounded text-label-mono text-[10px] text-on-surface-variant font-medium">SQL</span>
+</div>
+<div class="flex items-center gap-space-sm text-label-mono text-body-sm text-on-surface-variant">
+<span>54 lines</span>
+<span>•</span>
+<span>2.4 KB</span>
+<span>•</span>
+<span class="text-outline">Anonymous</span>
+<span>•</span>
+<span>28 mins ago</span>
+</div>
+</div>
+<div class="p-space-md bg-surface-bright font-code-sm text-code-sm overflow-x-auto border-b border-outline-variant">
+<div class="grid grid-cols-[2.5rem_1fr] text-on-surface-variant leading-5">
+<div class="select-none text-right pr-3 text-outline border-r border-outline-variant/50">
+                1<br/>2<br/>3<br/>4<br/>5
+              </div>
+<pre class="pl-3 overflow-x-auto text-on-surface"><code><span class="text-primary font-medium">SELECT</span> schemaname, relname,
+       last_vacuum, last_autovacuum,
+       last_analyze, last_autoanalyze
+<span class="text-primary font-medium">FROM</span> pg_stat_user_tables
+<span class="text-primary font-medium">ORDER BY</span> n_dead_tup <span class="text-primary font-medium">DESC NULLS LAST</span>;</code></pre>
+</div>
+</div>
+<div class="px-space-md py-2 flex items-center justify-between bg-surface-container-lowest text-label-mono text-body-sm">
+<div class="flex items-center gap-space-md text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">visibility</span> 84 views</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">fork_right</span> 5 forks</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">content_copy</span> Copy raw
+              </button>
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors">Fork</button>
+<a class="px-2 py-0.5 bg-primary-container text-on-primary rounded text-label-mono text-body-sm hover:bg-primary transition-colors" href="#">View /p/pgv77a</a>
+</div>
+</div>
+</article>
+<!-- Paste Card 4 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<div class="px-space-md py-2 bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary">description</span>
+<a class="font-code-md text-code-md font-semibold text-on-surface hover:text-primary transition-colors truncate" href="#">
+                fastapi-jwt-bearer-auth.py
+              </a>
+<span class="px-1.5 py-0.2 bg-surface-container border border-outline-variant rounded text-label-mono text-[10px] text-on-surface-variant font-medium">PYTHON</span>
+</div>
+<div class="flex items-center gap-space-sm text-label-mono text-body-sm text-on-surface-variant">
+<span>68 lines</span>
+<span>•</span>
+<span>3.1 KB</span>
+<span>•</span>
+<a class="text-on-surface hover:underline" href="#">@sarah_m</a>
+<span>•</span>
+<span>42 mins ago</span>
+</div>
+</div>
+<div class="p-space-md bg-surface-bright font-code-sm text-code-sm overflow-x-auto border-b border-outline-variant">
+<div class="grid grid-cols-[2.5rem_1fr] text-on-surface-variant leading-5">
+<div class="select-none text-right pr-3 text-outline border-r border-outline-variant/50">
+                1<br/>2<br/>3<br/>4<br/>5
+              </div>
+<pre class="pl-3 overflow-x-auto text-on-surface"><code><span class="text-primary font-medium">async def</span> get_current_user(token: str = Depends(oauth2_scheme)) -&gt; User:
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=<span class="text-tertiary">"Could not validate bearer credentials"</span>
+    )
+    payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])</code></pre>
+</div>
+</div>
+<div class="px-space-md py-2 flex items-center justify-between bg-surface-container-lowest text-label-mono text-body-sm">
+<div class="flex items-center gap-space-md text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">visibility</span> 142 views</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">fork_right</span> 8 forks</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">content_copy</span> Copy raw
+              </button>
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors">Fork</button>
+<a class="px-2 py-0.5 bg-primary-container text-on-primary rounded text-label-mono text-body-sm hover:bg-primary transition-colors" href="#">View /p/fa9jwt</a>
+</div>
+</div>
+</article>
+<!-- Paste Card 5 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<div class="px-space-md py-2 bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary">description</span>
+<a class="font-code-md text-code-md font-semibold text-on-surface hover:text-primary transition-colors truncate" href="#">
+                docker-compose-kafka-kraft.yml
+              </a>
+<span class="px-1.5 py-0.2 bg-surface-container border border-outline-variant rounded text-label-mono text-[10px] text-on-surface-variant font-medium">DOCKERFILE</span>
+</div>
+<div class="flex items-center gap-space-sm text-label-mono text-body-sm text-on-surface-variant">
+<span>38 lines</span>
+<span>•</span>
+<span>1.5 KB</span>
+<span>•</span>
+<a class="text-on-surface hover:underline" href="#">@streamer</a>
+<span>•</span>
+<span>1 hr ago</span>
+</div>
+</div>
+<div class="p-space-md bg-surface-bright font-code-sm text-code-sm overflow-x-auto border-b border-outline-variant">
+<div class="grid grid-cols-[2.5rem_1fr] text-on-surface-variant leading-5">
+<div class="select-none text-right pr-3 text-outline border-r border-outline-variant/50">
+                1<br/>2<br/>3<br/>4<br/>5
+              </div>
+<pre class="pl-3 overflow-x-auto text-on-surface"><code><span class="text-primary font-medium">services:</span>
+  <span class="text-primary font-medium">kafka:</span>
+    <span class="text-primary font-medium">image:</span> confluentinc/cp-kafka:7.5.0
+    <span class="text-primary font-medium">environment:</span>
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'</code></pre>
+</div>
+</div>
+<div class="px-space-md py-2 flex items-center justify-between bg-surface-container-lowest text-label-mono text-body-sm">
+<div class="flex items-center gap-space-md text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">visibility</span> 210 views</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">fork_right</span> 12 forks</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">content_copy</span> Copy raw
+              </button>
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors">Fork</button>
+<a class="px-2 py-0.5 bg-primary-container text-on-primary rounded text-label-mono text-body-sm hover:bg-primary transition-colors" href="#">View /p/kfk7k8</a>
+</div>
+</div>
+</article>
+<!-- Paste Card 6 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+<div class="px-space-md py-2 bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary">description</span>
+<a class="font-code-md text-code-md font-semibold text-on-surface hover:text-primary transition-colors truncate" href="#">
+                cloudflare-worker-rate-limiter.ts
+              </a>
+<span class="px-1.5 py-0.2 bg-surface-container border border-outline-variant rounded text-label-mono text-[10px] text-on-surface-variant font-medium">TYPESCRIPT</span>
+</div>
+<div class="flex items-center gap-space-sm text-label-mono text-body-sm text-on-surface-variant">
+<span>45 lines</span>
+<span>•</span>
+<span>2.0 KB</span>
+<span>•</span>
+<a class="text-on-surface hover:underline" href="#">@edgeops</a>
+<span>•</span>
+<span>2 hrs ago</span>
+</div>
+</div>
+<div class="p-space-md bg-surface-bright font-code-sm text-code-sm overflow-x-auto border-b border-outline-variant">
+<div class="grid grid-cols-[2.5rem_1fr] text-on-surface-variant leading-5">
+<div class="select-none text-right pr-3 text-outline border-r border-outline-variant/50">
+                1<br/>2<br/>3<br/>4<br/>5
+              </div>
+<pre class="pl-3 overflow-x-auto text-on-surface"><code><span class="text-primary font-medium">export default</span> {
+  <span class="text-primary font-medium">async fetch</span>(request: Request, env: Env): Promise&lt;Response&gt; {
+    <span class="text-primary font-medium">const</span> ip = request.headers.get(<span class="text-tertiary">"CF-Connecting-IP"</span>) || <span class="text-tertiary">"global"</span>;
+    <span class="text-primary font-medium">const</span> { success } = <span class="text-primary font-medium">await</span> env.MY_RATE_LIMITER.limit({ key: ip });
+    <span class="text-primary font-medium">if</span> (!success) <span class="text-primary font-medium">return new</span> Response(<span class="text-tertiary">"Rate limit reached"</span>, { status: 429 });
+  }
+};</code></pre>
+</div>
+</div>
+<div class="px-space-md py-2 flex items-center justify-between bg-surface-container-lowest text-label-mono text-body-sm">
+<div class="flex items-center gap-space-md text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">visibility</span> 318 views</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">fork_right</span> 19 forks</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">content_copy</span> Copy raw
+              </button>
+<button class="px-2 py-0.5 border border-outline-variant rounded hover:bg-surface-container-low text-on-surface text-label-mono text-body-sm transition-colors">Fork</button>
+<a class="px-2 py-0.5 bg-primary-container text-on-primary rounded text-label-mono text-body-sm hover:bg-primary transition-colors" href="#">View /p/cf49rt</a>
+</div>
+</div>
+</article>
+<!-- Technical Utilitarian Pagination -->
+<div class="pt-space-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-space-md font-label-mono text-body-sm">
+<div class="text-on-surface-variant">
+            Showing <span class="text-on-surface font-semibold">1–6</span> of <span class="text-on-surface font-semibold">148,291</span> pastes
+          </div>
+<div class="flex items-center gap-1">
+<button class="px-2.5 py-1 border border-outline-variant rounded bg-surface-container-lowest text-on-surface-variant opacity-50 cursor-not-allowed">
+              Previous
+            </button>
+<button class="px-2.5 py-1 border border-primary bg-primary text-on-primary rounded font-semibold">
+              1
+            </button>
+<button class="px-2.5 py-1 border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors">
+              2
+            </button>
+<button class="px-2.5 py-1 border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors">
+              3
+            </button>
+<span class="px-1 text-outline">...</span>
+<button class="px-2.5 py-1 border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors">
+              24,715
+            </button>
+<button class="px-2.5 py-1 border border-outline-variant rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors">
+              Next
+            </button>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span>Per page:</span>
+<select class="py-0.5 pl-2 pr-6 bg-surface-container-lowest border border-outline-variant rounded text-body-sm font-label-mono text-on-surface">
+<option selected="">20</option>
+<option>50</option>
+<option>100</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Right Rail: Telemetry & Trending Information (4 cols) -->
+<aside class="lg:col-span-4 space-y-space-md">
+<!-- Popular Tags Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-space-md">
+<h2 class="text-headline-sm font-headline-sm text-on-surface flex items-center justify-between pb-2 border-b border-outline-variant mb-3">
+<span>Popular Tags / Topics</span>
+<span class="material-symbols-outlined text-[16px] text-outline">tag</span>
+</h2>
+<div class="flex flex-wrap gap-1.5 font-label-mono text-code-sm">
+<a class="px-2 py-1 bg-surface-container-low border border-outline-variant hover:border-primary rounded text-on-surface flex items-center gap-1 transition-colors" href="#">
+<span class="text-primary font-medium">#devops</span>
+<span class="text-outline text-[10px]">(4.2k)</span>
+</a>
+<a class="px-2 py-1 bg-surface-container-low border border-outline-variant hover:border-primary rounded text-on-surface flex items-center gap-1 transition-colors" href="#">
+<span class="text-primary font-medium">#kubernetes</span>
+<span class="text-outline text-[10px]">(3.1k)</span>
+</a>
+<a class="px-2 py-1 bg-surface-container-low border border-outline-variant hover:border-primary rounded text-on-surface flex items-center gap-1 transition-colors" href="#">
+<span class="text-primary font-medium">#authentication</span>
+<span class="text-outline text-[10px]">(2.8k)</span>
+</a>
+<a class="px-2 py-1 bg-surface-container-low border border-outline-variant hover:border-primary rounded text-on-surface flex items-center gap-1 transition-colors" href="#">
+<span class="text-primary font-medium">#database</span>
+<span class="text-outline text-[10px]">(1.9k)</span>
+</a>
+<a class="px-2 py-1 bg-surface-container-low border border-outline-variant hover:border-primary rounded text-on-surface flex items-center gap-1 transition-colors" href="#">
+<span class="text-primary font-medium">#docker</span>
+<span class="text-outline text-[10px]">(1.7k)</span>
+</a>
+</div>
+</div>
+<!-- Telemetry Stats Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-space-md">
+<h2 class="text-headline-sm font-headline-sm text-on-surface flex items-center justify-between pb-2 border-b border-outline-variant mb-3">
+<span>Explore Statistics</span>
+<span class="material-symbols-outlined text-[16px] text-outline">query_stats</span>
+</h2>
+<div class="space-y-2.5 font-label-mono text-body-sm">
+<div class="flex items-center justify-between py-1 border-b border-outline-variant/40">
+<span class="text-on-surface-variant">Total Public Pastes:</span>
+<span class="font-semibold text-on-surface">148,291</span>
+</div>
+<div class="flex items-center justify-between py-1 border-b border-outline-variant/40">
+<span class="text-on-surface-variant">Pastes Today:</span>
+<span class="font-semibold text-tertiary-container">+1,482</span>
+</div>
+<div class="flex items-center justify-between py-1 border-b border-outline-variant/40">
+<span class="text-on-surface-variant">Total Forks:</span>
+<span class="font-semibold text-on-surface">32,840</span>
+</div>
+<div class="flex items-center justify-between py-1">
+<span class="text-on-surface-variant">Storage Indexed:</span>
+<span class="font-semibold text-on-surface">412 MB</span>
+</div>
+</div>
+</div>
+<!-- CLI Quick Access Terminal Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-space-md">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant mb-2.5">
+<h2 class="text-headline-sm font-headline-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">terminal</span>
+<span>CLI Quick Access</span>
+</h2>
+<span class="text-[10px] font-label-mono px-1.5 py-0.5 bg-surface-container-high rounded text-on-surface-variant">v1.4.0</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mb-2">Query and stream this explore feed directly to your local terminal shell:</p>
+<div class="p-2 bg-surface-container-low border border-outline-variant rounded flex items-center justify-between font-code-sm text-code-sm text-on-surface">
+<code class="text-primary font-medium overflow-x-auto truncate">pb explore --lang typescript --limit 10</code>
+<button class="ml-2 p-1 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors shrink-0" onclick="navigator.clipboard.writeText('pb explore --lang typescript --limit 10')" title="Copy to clipboard" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Syndication & Developer APIs -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-space-md">
+<h2 class="text-headline-sm font-headline-sm text-on-surface flex items-center justify-between pb-2 border-b border-outline-variant mb-3">
+<span>Feed RSS &amp; API</span>
+<span class="material-symbols-outlined text-[16px] text-outline">rss_feed</span>
+</h2>
+<ul class="space-y-2 font-label-mono text-body-sm">
+<li>
+<a class="flex items-center justify-between text-on-surface hover:text-primary transition-colors group" href="#">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-outline group-hover:text-primary">rss_feed</span>
+<span>Public Feed RSS (.xml)</span>
+</span>
+<span class="text-outline text-[11px]">GET</span>
+</a>
+</li>
+<li>
+<a class="flex items-center justify-between text-on-surface hover:text-primary transition-colors group" href="#">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-outline group-hover:text-primary">data_object</span>
+<span>Raw JSON Stream</span>
+</span>
+<span class="text-outline text-[11px]">/api/v1/feed</span>
+</a>
+</li>
+</ul>
+</div>
+</aside>
+</div>
+</main>
+<!-- Footer (Shared Component Execution) -->
+<footer class="w-full py-space-xl px-space-lg md:px-margin-lg border-t border-outline-variant bg-surface mt-auto">
+<div class="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-space-md">
+<!-- Brand & Copyright -->
+<div class="flex flex-col sm:flex-row items-center gap-space-sm text-center sm:text-left">
+<a class="text-headline-sm font-headline-sm font-bold text-on-surface" href="#">PasteBin</a>
+<span class="hidden sm:inline text-outline">•</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+          © 2025 PasteBin Inc. All rights reserved. Zero-clutter utilitarian text sharing.
+        </p>
+</div>
+<!-- Links & System Status Indicator -->
+<div class="flex flex-wrap items-center justify-center gap-space-md text-label-mono text-body-sm">
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">API</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">CLI</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Documentation</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150 flex items-center gap-1.5" href="#">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span>Status</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Terms of Service</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Privacy</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Changelog</a>
+</div>
+</div>
+</footer>
+</body></html>
