@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Shield, AlertTriangle, Check, X, Trash2, ExternalLink } from "lucide-react";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { MetricCard } from "@/components/dashboard/metric-card";
@@ -9,8 +10,10 @@ import { Button } from "@/components/ui/button";
 import { getAbuseReports, updateReportStatus, AbuseReport } from "@/data/reports";
 import { deletePaste } from "@/data/pastes";
 import { formatDateRel } from "@/lib/utils";
+import { getCurrentUser } from "@/data/auth";
 
 export function AdminModerationScreen() {
+  const router = useRouter();
   const [reports, setReports] = useState<AbuseReport[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,7 +25,13 @@ export function AdminModerationScreen() {
   };
 
   useEffect(() => {
-    loadReports();
+    getCurrentUser().then((u) => {
+      if (!u || u.role !== "admin") {
+        router.push("/login");
+      } else {
+        loadReports();
+      }
+    });
   }, []);
 
   const handleDismiss = async (id: string) => {

@@ -19,16 +19,16 @@ const mockUsers: UserProfile[] = [
   },
 ];
 
-let currentUser: UserProfile | null = mockUsers[0]; // Default logged in as alexdev for seamless evaluation
+let currentUser: UserProfile | null = null; // Default anonymous visitor for privacy-first paste creation
 
 export async function getCurrentUser(): Promise<UserProfile | null> {
   if (typeof window !== "undefined") {
     const stored = safeLocalStorageGet("pb_user_session");
-    if (stored === "anonymous") return null;
-    if (stored) {
-      try {
-        return JSON.parse(stored);
-      } catch {}
+    if (!stored || stored === "anonymous") return null;
+    try {
+      return JSON.parse(stored);
+    } catch {
+      return null;
     }
   }
   return currentUser;

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, Archive, Key, FileText, Search, ExternalLink, Trash2 } from "lucide-react";
 import { SubHeaderBar } from "@/components/layout/sub-header-bar";
 import { MetricCard } from "@/components/dashboard/metric-card";
@@ -10,8 +11,10 @@ import { getDashboardStats, getUserPastes, DashboardStats } from "@/data/dashboa
 import { deletePaste } from "@/data/pastes";
 import { Paste } from "@/data/types";
 import { formatDateRel, formatBytes } from "@/lib/utils";
+import { getCurrentUser } from "@/data/auth";
 
 export function DashboardOverviewScreen() {
+  const router = useRouter();
   const [stats, setStats] = useState<DashboardStats>({
     totalPastes: 0,
     totalViews: 0,
@@ -30,7 +33,13 @@ export function DashboardOverviewScreen() {
   };
 
   useEffect(() => {
-    loadData();
+    getCurrentUser().then((u) => {
+      if (!u) {
+        router.push("/login");
+      } else {
+        loadData();
+      }
+    });
   }, []);
 
   const handleDelete = async (slug: string) => {

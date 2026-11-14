@@ -1,17 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { User, Shield, Sliders, AlertTriangle } from "lucide-react";
 import { SubHeaderBar } from "@/components/layout/sub-header-bar";
 import { Button } from "@/components/ui/button";
 import { copyToClipboard } from "@/lib/utils";
+import { getCurrentUser } from "@/data/auth";
+import { UserProfile } from "@/data/types";
 
 export function DashboardSettingsScreen() {
+  const router = useRouter();
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [activeTab, setActiveTab] = useState<"preferences" | "security" | "danger">("preferences");
   const [defaultVisibility, setDefaultVisibility] = useState("unlisted");
   const [defaultExpiration, setDefaultExpiration] = useState("1d");
   const [defaultSyntax, setDefaultSyntax] = useState("typescript");
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    getCurrentUser().then((u) => {
+      if (!u) {
+        router.push("/login");
+      } else {
+        setUser(u);
+      }
+    });
+  }, []);
 
   const handleSave = () => {
     setSavedNotice(true);
@@ -23,7 +38,7 @@ export function DashboardSettingsScreen() {
       <SubHeaderBar
         breadcrumbs={[
           { label: "user", href: "/dashboard" },
-          { label: "alexdev", href: "/dashboard" },
+          { label: user?.displayName || "account", href: "/dashboard" },
           { label: "settings" },
         ]}
       />
