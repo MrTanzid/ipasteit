@@ -7,7 +7,7 @@ import Link from "next/link";
  * Parses markdown inline tokens: links [text](url), bold **text**, and inline `code`.
  * Converts internal domain links to Next.js <Link> components.
  */
-export function renderFormattedText(text: string): React.ReactNode {
+export function renderFormattedText(text: string, isUgc: boolean = false): React.ReactNode {
   const tokenRegex = /(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*)/g;
   const parts = text.split(tokenRegex);
 
@@ -46,7 +46,7 @@ export function renderFormattedText(text: string): React.ReactNode {
             key={i}
             href={linkUrl}
             target="_blank"
-            rel="noopener noreferrer"
+            rel={isUgc ? "nofollow ugc noopener noreferrer" : "nofollow noopener noreferrer"}
             className="text-primary font-medium hover:underline underline-offset-2 transition-colors"
           >
             {linkText}

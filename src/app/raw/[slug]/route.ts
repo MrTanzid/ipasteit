@@ -35,6 +35,7 @@ export async function GET(
       "Content-Type": "text/plain; charset=utf-8",
       "X-Paste-Slug": slug,
       "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex, nofollow, noarchive",
       "Cache-Control": result.paste.visibility === "public" ? "public, max-age=86400" : "private, no-store",
     },
   });

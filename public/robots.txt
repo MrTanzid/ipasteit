@@ -15,7 +15,9 @@ Allow: /ads.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /download/
 Disallow: /p/*/edit
+Disallow: /p/*/created
 Disallow: /raw/
 
 # OpenAI ChatGPT Search (Citation & Answer Engine)

@@ -34,6 +34,7 @@ export function RecentPastesTable({ pastes }: RecentPastesTableProps) {
             <div className="flex items-start justify-between gap-2">
               <Link
                 href={`/p/${p.slug}`}
+                rel="ugc nofollow"
                 className="font-medium text-xs text-on-surface hover:text-primary hover:underline flex items-center gap-1.5 min-w-0"
               >
                 <FileText className="w-3.5 h-3.5 text-outline shrink-0" />
@@ -68,7 +69,7 @@ export function RecentPastesTable({ pastes }: RecentPastesTableProps) {
               <tr key={p.slug} className="hover:bg-surface-container-low transition-colors stagger-row">
                 <td className="py-2.5 px-space-md font-medium text-on-surface flex items-center gap-1.5 font-sans">
                   <FileText className="w-3.5 h-3.5 text-outline shrink-0" />
-                  <Link href={`/p/${p.slug}`} className="hover:text-primary hover:underline truncate max-w-[200px] md:max-w-none inline-block">
+                  <Link href={`/p/${p.slug}`} rel="ugc nofollow" className="hover:text-primary hover:underline truncate max-w-[200px] md:max-w-none inline-block">
                     {p.title}
                   </Link>
                 </td>
@@ -80,7 +81,7 @@ export function RecentPastesTable({ pastes }: RecentPastesTableProps) {
                 <td className="py-2.5 px-space-md text-on-surface-variant font-sans">{formatDateRel(p.createdAt)}</td>
                 <td className="py-2.5 px-space-md text-on-surface-variant font-mono tabular-nums">{p.viewCount} views</td>
                 <td className="py-2.5 px-space-md text-right font-mono">
-                  <Link href={`/p/${p.slug}`} className="text-primary hover:underline text-[11px]">
+                  <Link href={`/p/${p.slug}`} rel="ugc nofollow" className="text-primary hover:underline text-[11px]">
                     /p/{p.slug}
                   </Link>
                 </td>

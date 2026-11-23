@@ -25,6 +25,7 @@ export async function GET(
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Content-Disposition": `attachment; filename="${safeFilename}"`,
+      "X-Robots-Tag": "noindex, nofollow, noarchive",
       "Cache-Control": "private, no-store",
     },
   });

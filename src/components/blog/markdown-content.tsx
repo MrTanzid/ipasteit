@@ -8,9 +8,10 @@ import { renderFormattedText } from "./render-formatted-text";
 
 interface MarkdownContentProps {
   content: string;
+  isUgc?: boolean;
 }
 
-export function MarkdownContent({ content }: MarkdownContentProps) {
+export function MarkdownContent({ content, isUgc = false }: MarkdownContentProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const handleCopyCode = async (code: string, index: number) => {
@@ -111,7 +112,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
                       <tr className="bg-surface-container/70 border-b border-outline-variant text-on-surface font-semibold">
                         {headerCells.map((h, hIdx) => (
                           <th key={hIdx} className="p-2.5 sm:p-3 font-mono font-semibold">
-                            {renderFormattedText(h)}
+                            {renderFormattedText(h, isUgc)}
                           </th>
                         ))}
                       </tr>
@@ -121,7 +122,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
                         <tr key={rIdx} className="hover:bg-surface-container-low/50 transition-colors">
                           {r.map((cell, cIdx) => (
                             <td key={cIdx} className="p-2.5 sm:p-3 text-on-surface-variant font-sans">
-                              {renderFormattedText(cell)}
+                              {renderFormattedText(cell, isUgc)}
                             </td>
                           ))}
                         </tr>
@@ -176,7 +177,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
                 key={`quote-${i}`}
                 className="border-l-4 border-primary pl-4 py-2 my-4 text-on-surface-variant italic bg-surface-container-low/40 rounded-r"
               >
-                {renderFormattedText(quote)}
+                {renderFormattedText(quote, isUgc)}
               </blockquote>
             );
             i++;
@@ -194,7 +195,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
                   {number}
                 </span>
                 <div className="flex-1 text-on-surface">
-                  {renderFormattedText(text)}
+                  {renderFormattedText(text, isUgc)}
                 </div>
               </div>
             );
@@ -209,7 +210,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
               <div key={`bullet-${i}`} className="flex items-start gap-2.5 pl-1 sm:pl-2 py-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 mt-2.5" />
                 <div className="flex-1 text-on-surface">
-                  {renderFormattedText(text)}
+                  {renderFormattedText(text, isUgc)}
                 </div>
               </div>
             );
@@ -220,7 +221,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
           // Regular paragraph
           renderedElements.push(
             <p key={`p-${i}`} className="text-on-surface leading-relaxed text-[15px] sm:text-base">
-              {renderFormattedText(trimmed)}
+              {renderFormattedText(trimmed, isUgc)}
             </p>
           );
           i++;

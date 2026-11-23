@@ -16,6 +16,7 @@ IPasteIt (https://ipasteit.bond) is an independent, high-performance developer t
 - **Native 1-Line curl & Terminal Streaming**: Direct piping to `POST /api/pastes` and plain-text streaming from `GET /raw/{slug}` without CAPTCHA delays, rate walls, or required API keys.
 - **Anonymous Management Tokens**: Every anonymous paste generates a SHA-256-hashed management token, allowing creators to edit or delete their snippet at any time without forcing account creation.
 - **CodeMirror 6 Modern Editor**: Syntax highlighting across 25+ languages, line numbering, soft-wrap toggles, and responsive mobile rendering.
+- **Strict Privacy & Search Compliance**: Complies with Google Search UGC and platform privacy standards. User pastes and raw streams enforce `X-Robots-Tag: noindex, nofollow, noarchive` and `rel="ugc nofollow"`, eliminating crawl pollution and spam exploitation while ensuring complete snippet confidentiality.
 
 ## Quick CLI Usage
 ### Upload stdin directly via curl:

@@ -53,8 +53,11 @@ export function BrandSchema() {
         "@id": "https://ipasteit.bond/#app",
         "name": "IPasteIt Code & Text Sharing",
         "url": "https://ipasteit.bond",
+        "inLanguage": "en-US",
+        "softwareVersion": "1.4.2",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "All",
+        "isAccessibleForFree": true,
         "browserRequirements": "Requires modern browser with WebCrypto support",
         "offers": {
           "@type": "Offer",

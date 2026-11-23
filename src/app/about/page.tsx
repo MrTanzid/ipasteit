@@ -16,8 +16,49 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
+  const aboutSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": "https://ipasteit.bond/about#webpage",
+        "name": "About IPasteIt & Engineering Philosophy",
+        "url": "https://ipasteit.bond/about",
+        "description":
+          "Learn about IPasteIt: an independent, utilitarian developer text and code sharing platform built for speed, zero-knowledge privacy, and terminal curl integration.",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@id": "https://ipasteit.bond/#organization",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ipasteit.bond/about#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://ipasteit.bond",
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "About",
+            "item": "https://ipasteit.bond/about",
+          },
+        ],
+      },
+    ],
+  };
+
   return (
-    <LegalScreen
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
+      />
+      <LegalScreen
       title="About IPasteIt & Engineering Philosophy"
       category="ABOUT_US"
       lastUpdated="November 12, 2026"
@@ -52,5 +93,6 @@ Headquarters: 548 Market St, Suite 49201, San Francisco, CA 94104`,
         },
       ]}
     />
+    </>
   );
 }

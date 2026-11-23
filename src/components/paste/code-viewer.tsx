@@ -96,11 +96,10 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
               <button
                 type="button"
                 onClick={() => setIsPreview(false)}
-                className={`px-2 py-0.5 text-[11px] font-sans flex items-center gap-1 transition-colors ${
-                  !isPreview
+                className={`px-2 py-0.5 text-[11px] font-sans flex items-center gap-1 transition-colors ${!isPreview
                     ? "bg-surface-container text-on-surface font-semibold"
                     : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface"
-                }`}
+                  }`}
               >
                 <Code className="w-3 h-3" />
                 <span>Source</span>
@@ -108,11 +107,10 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
               <button
                 type="button"
                 onClick={() => setIsPreview(true)}
-                className={`px-2 py-0.5 text-[11px] font-sans flex items-center gap-1 transition-colors ${
-                  isPreview
+                className={`px-2 py-0.5 text-[11px] font-sans flex items-center gap-1 transition-colors ${isPreview
                     ? "bg-primary-container text-on-primary font-semibold"
                     : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface"
-                }`}
+                  }`}
               >
                 <Eye className="w-3 h-3" />
                 <span>Preview</span>
@@ -148,11 +146,10 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
           <button
             type="button"
             onClick={() => setIsWrapped(!isWrapped)}
-            className={`flex items-center gap-1 px-2 py-0.5 rounded border transition-colors ${
-              isWrapped
+            className={`flex items-center gap-1 px-2 py-0.5 rounded border transition-colors ${isWrapped
                 ? "bg-surface-container border-outline text-primary font-semibold"
                 : "border-transparent text-on-surface-variant hover:text-on-surface"
-            }`}
+              }`}
             title="Toggle Word Wrap"
           >
             <WrapText className="w-3.5 h-3.5" />
@@ -165,7 +162,7 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
       {isPreview ? (
         <div className="p-6 md:p-8 bg-surface-container-lowest min-h-[300px]">
           <div className="max-w-4xl mx-auto">
-            <MarkdownContent content={content} />
+            <MarkdownContent content={content} isUgc={true} />
           </div>
         </div>
       ) : (
@@ -186,11 +183,10 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
                 <div
                   key={i}
                   onClick={(e) => handleLineClick(lineNum, e)}
-                  className={`px-3 cursor-pointer transition-colors ${
-                    isSelected
+                  className={`px-3 cursor-pointer transition-colors ${isSelected
                       ? "text-aurora font-bold bg-aurora/10"
                       : "hover:text-on-surface hover:bg-surface-container"
-                  }`}
+                    }`}
                   title={`Click to link line ${lineNum} (Shift-click for range)`}
                 >
                   {lineNum}
@@ -212,11 +208,10 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
                 <div
                   key={i}
                   id={`line-${lineNum}`}
-                  className={`px-3 transition-colors ${
-                    isSelected
+                  className={`px-3 transition-colors ${isSelected
                       ? "bg-aurora/10 border-l-2 border-aurora text-on-surface"
                       : "border-l-2 border-transparent"
-                  } ${isWrapped ? "whitespace-pre-wrap break-words" : "whitespace-pre"}`}
+                    } ${isWrapped ? "whitespace-pre-wrap break-words" : "whitespace-pre"}`}
                 >
                   <code>{lineText || " "}</code>
                 </div>

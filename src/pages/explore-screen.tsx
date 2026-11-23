@@ -122,11 +122,10 @@ export function ExploreScreen() {
                   setLanguage(l);
                   setPage(1);
                 }}
-                className={`px-2.5 py-1 rounded capitalize transition-colors whitespace-nowrap min-h-[30px] flex items-center ${
-                  language === l
+                className={`px-2.5 py-1 rounded capitalize transition-colors whitespace-nowrap min-h-[30px] flex items-center ${language === l
                     ? "bg-primary-container text-on-primary font-semibold shadow-sm"
                     : "bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface"
-                }`}
+                  }`}
               >
                 {l}
               </button>
@@ -143,6 +142,7 @@ export function ExploreScreen() {
                 <div className="flex items-start justify-between gap-2">
                   <Link
                     href={`/p/${p.slug}`}
+                    rel="ugc nofollow"
                     className="font-medium text-sm text-on-surface hover:text-primary hover:underline flex items-center gap-1.5 min-w-0"
                   >
                     <FileText className="w-4 h-4 text-outline shrink-0" />
@@ -190,7 +190,7 @@ export function ExploreScreen() {
                   <tr key={p.slug} className="hover:bg-surface-container-low transition-colors stagger-row">
                     <td className="py-2.5 px-space-md font-medium text-on-surface flex items-center gap-1.5 font-sans">
                       <FileText className="w-3.5 h-3.5 text-outline shrink-0" />
-                      <Link href={`/p/${p.slug}`} className="hover:text-primary hover:underline">
+                      <Link href={`/p/${p.slug}`} rel="ugc nofollow" className="hover:text-primary hover:underline">
                         {p.title}
                       </Link>
                     </td>
@@ -204,7 +204,7 @@ export function ExploreScreen() {
                     <td className="py-2.5 px-space-md text-on-surface-variant font-sans">{formatDateRel(p.createdAt)}</td>
                     <td className="py-2.5 px-space-md text-on-surface-variant font-mono tabular-nums">{p.viewCount} views</td>
                     <td className="py-2.5 px-space-md text-right font-mono">
-                      <Link href={`/p/${p.slug}`} className="text-primary hover:underline text-[11px]">
+                      <Link href={`/p/${p.slug}`} rel="ugc nofollow" className="text-primary hover:underline text-[11px]">
                         /p/{p.slug}
                       </Link>
                     </td>
