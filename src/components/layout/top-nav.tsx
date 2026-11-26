@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Search, LogOut, Menu, X, Plus, Compass, BookOpen, FileCode, LayoutDashboard } from "lucide-react";
 import { ThemeToggle } from "../ui/theme-toggle";
 import { BrandLogo } from "../ui/brand-logo";
@@ -12,9 +12,35 @@ import { getCurrentUser, logoutUser } from "@/data/auth";
 
 export function TopNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const currentPath = pathname || "/";
   const [user, setUser] = useState<UserProfile | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const handleGlobalKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        target?.isContentEditable ||
+        target?.closest(".cm-editor")
+      ) {
+        return;
+      }
+      e.preventDefault();
+      if (currentPath === "/explore") {
+        document.getElementById("explore-search-input")?.focus();
+      } else {
+        router.push("/explore?focus=1");
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKey);
+    return () => window.removeEventListener("keydown", handleGlobalKey);
+  }, [currentPath, router]);
 
   useEffect(() => {
     getCurrentUser()
@@ -107,9 +133,10 @@ export function TopNav() {
               </span>
             </Link>
             <button
+              type="button"
               onClick={handleLogout}
               title="Log Out"
-              className="p-1.5 text-on-surface-variant hover:text-error transition-colors"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center rounded text-on-surface-variant hover:text-error transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Log out"
             >
               <LogOut className="w-4 h-4" />
@@ -136,7 +163,7 @@ export function TopNav() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors ml-1"
+          className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors ml-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
         >
@@ -146,7 +173,7 @@ export function TopNav() {
 
       {/* Mobile Slide-Down Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden absolute top-12 left-0 w-full bg-surface-container-lowest border-b border-outline-variant shadow-xl py-3 px-4 space-y-2 animate-popover z-50">
+        <div className="md:hidden absolute top-12 left-0 w-full bg-surface-container-lowest border-b border-outline-variant shadow-xl py-3 px-4 space-y-2 animate-popover z-50 max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain">
           <div className="space-y-1">
             {navLinks.map((link) => {
               const Icon = link.icon;

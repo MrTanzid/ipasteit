@@ -5,42 +5,21 @@ import Link from "next/link";
 import { Lock, Eye, EyeOff, Shield, AlertCircle, LockOpen } from "lucide-react";
 import { SubHeaderBar } from "@/components/layout/sub-header-bar";
 import { Button } from "@/components/ui/button";
-import { unlockPaste } from "@/data/pastes";
+import { unlockPaste, ProtectedPasteMeta } from "@/data/pastes";
 import { Paste } from "@/data/types";
 import { formatDateRel, formatExpiry } from "@/lib/utils";
 
 export interface PasswordChallengeScreenProps {
-  slug: string;
-  paste: Paste;
-  onUnlocked: (unlockedPaste: Paste) => void;
+  slug?: string;
+  paste?: Paste & Partial<ProtectedPasteMeta>;
+  onUnlocked?: (unlockedPaste: Paste) => void;
 }
 
-const defaultMockPaste: Paste = {
-  id: "mock-paste",
-  slug: "k82v9x",
-  user_id: null,
-  title: "encrypted_snippet.ts",
-  content: "",
-  syntax: "typescript",
-  visibility: "unlisted",
-  is_discoverable: false,
-  password_hash: "hash",
-  expires_at: new Date(Date.now() + 86400000).toISOString(),
-  burn_after_reading: false,
-  consumed_at: null,
-  allow_duplicate: true,
-  deletion_token_hash: null,
-  view_count: 12,
-  status: "active",
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-};
-
 export function PasswordChallengeScreen({
-  slug = "k82v9x",
-  paste = defaultMockPaste,
+  slug = "",
+  paste,
   onUnlocked = () => {},
-}: Partial<PasswordChallengeScreenProps> = {}) {
+}: PasswordChallengeScreenProps = {}) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
@@ -54,7 +33,7 @@ export function PasswordChallengeScreen({
     setLoading(true);
     setError(false);
     try {
-      const unlocked = await unlockPaste(slug, password);
+      const unlocked = await unlockPaste(slug, password, paste?.authMeta ?? null);
       if (unlocked) {
         onUnlocked(unlocked);
       } else {
@@ -104,15 +83,19 @@ export function PasswordChallengeScreen({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
                   <span className="text-on-surface-variant block text-[11px]">Paste</span>
-                  <span className="text-on-surface font-mono font-medium">{slug}</span>
+                  <span className="text-on-surface font-mono font-medium">{slug || "—"}</span>
                 </div>
                 <div>
                   <span className="text-on-surface-variant block text-[11px]">Created</span>
-                  <span className="text-on-surface font-mono">{formatDateRel(paste.created_at)}</span>
+                  <span className="text-on-surface font-mono">
+                    {paste?.created_at ? formatDateRel(paste.created_at) : "—"}
+                  </span>
                 </div>
                 <div>
                   <span className="text-on-surface-variant block text-[11px]">Expires</span>
-                  <span className="text-on-surface">{formatExpiry(paste.expires_at)}</span>
+                  <span className="text-on-surface">
+                    {paste?.expires_at ? formatExpiry(paste.expires_at) : "Never"}
+                  </span>
                 </div>
                 <div>
                   <span className="text-on-surface-variant block text-[11px]">Protection</span>
@@ -140,12 +123,13 @@ export function PasswordChallengeScreen({
                     placeholder="Enter password to decrypt..."
                     disabled={attempts >= 5 || loading}
                     autoFocus
-                    className="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary pr-10"
+                    className="w-full min-h-[44px] bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 text-base md:text-body-md text-on-surface placeholder:text-outline focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 pr-11"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface p-1"
+                    aria-label={showPassword ? "Hide passphrase" : "Show passphrase"}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface min-w-[36px] min-h-[36px] flex items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>

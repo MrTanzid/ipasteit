@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { LoginScreen } from "@/pages/login-screen";
 
 export const metadata: Metadata = {
-  title: "Create an Account — IPasteIt Developer Registration",
+  title: "Create an Account",
   description:
     "Register for a free IPasteIt developer account. Enjoy permanent retention options, custom vanity aliases, and API dashboard management.",
+  robots: {
+    index: false,
+    follow: false,
+  },
   alternates: {
     canonical: "https://ipasteit.bond/register",
   },

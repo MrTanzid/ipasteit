@@ -28,6 +28,9 @@ export async function GET(
     });
   }
 
+  const allowPublicCache =
+    result.paste.visibility === "public" && !result.paste.burn_after_reading;
+
   // Pure plain text response for terminal / curl clients
   return new NextResponse(result.paste.content, {
     status: 200,
@@ -36,7 +39,9 @@ export async function GET(
       "X-Paste-Slug": slug,
       "X-Content-Type-Options": "nosniff",
       "X-Robots-Tag": "noindex, nofollow, noarchive",
-      "Cache-Control": result.paste.visibility === "public" ? "public, max-age=86400" : "private, no-store",
+      "Cache-Control": allowPublicCache
+        ? "public, max-age=60, s-maxage=300"
+        : "private, no-store, max-age=0",
     },
   });
 }

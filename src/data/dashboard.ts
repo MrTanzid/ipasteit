@@ -5,50 +5,33 @@ export interface DashboardStats {
   totalPastes: number;
   totalViews: number;
   encryptedPastes: number;
-  monthlyQuotaUsed: number;
-  monthlyQuotaTotal: number;
+  burnPastes: number;
 }
 
-export async function getDashboardStats(): Promise<DashboardStats> {
-  if (typeof window !== "undefined") {
-    try {
-      const res = await fetch("/api/dashboard");
-      if (res.ok) {
-        const data = await res.json();
-        return data.stats;
-      }
-    } catch {
-      // Fallback
-    }
-  }
+export async function getDashboardDataForUser(
+  userId: string
+): Promise<{ stats: DashboardStats; pastes: Paste[] }> {
+  const allPastes = await getAllPastesRecord();
+  const pastes = allPastes.filter((p) => p.user_id === userId && p.status !== "deleted");
 
-  const pastes = await getAllPastesRecord();
-  const totalPastes = pastes.length;
-  const totalViews = pastes.reduce((acc, p) => acc + p.view_count, 0);
-  const encryptedPastes = pastes.filter((p) => Boolean(p.password_hash)).length;
-
-  return {
-    totalPastes,
-    totalViews: totalViews + 128400, // Aggregate with platform telemetry
-    encryptedPastes: encryptedPastes || 9,
-    monthlyQuotaUsed: 84210,
-    monthlyQuotaTotal: 100000,
+  const stats: DashboardStats = {
+    totalPastes: pastes.length,
+    totalViews: pastes.reduce((acc, p) => acc + p.view_count, 0),
+    encryptedPastes: pastes.filter((p) => Boolean(p.password_hash)).length,
+    burnPastes: pastes.filter((p) => p.burn_after_reading).length,
   };
+
+  return { stats, pastes };
 }
 
-export async function getUserPastes(): Promise<Paste[]> {
-  if (typeof window !== "undefined") {
-    try {
-      const res = await fetch("/api/dashboard");
-      if (res.ok) {
-        const data = await res.json();
-        return data.pastes;
-      }
-    } catch {
-      // Fallback
-    }
+export async function fetchDashboardClient(
+  accessToken: string
+): Promise<{ stats: DashboardStats; pastes: Paste[] }> {
+  const res = await fetch("/api/dashboard", {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) {
+    throw new Error("Unable to load dashboard data");
   }
-
-  return await getAllPastesRecord();
+  return await res.json();
 }
-

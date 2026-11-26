@@ -34,7 +34,7 @@ const faqItems = [
   {
     question: "How does zero-knowledge passphrase encryption protect my data?",
     answer:
-      "For password-protected pastes, cryptographic key derivation occurs entirely inside your browser via WebCrypto AES-GCM-256 with PBKDF2/Argon2id. The plaintext password and unencrypted code never leave your machine; our servers only store the encrypted ciphertext and authentication tag.",
+      "For password-protected pastes created in the web editor, cryptographic key derivation occurs inside your browser via WebCrypto PBKDF2-SHA256 (310,000 iterations) and AES-256-GCM. The plaintext password and unencrypted code never leave your machine; our servers only store the encrypted ciphertext and a scrypt-hashed auth verifier.",
   },
   {
     question: "How do I stream or download raw pastes with curl from the terminal?",
@@ -49,7 +49,7 @@ const faqItems = [
   {
     question: "What programming languages and syntax highlighting are supported?",
     answer:
-      "IPasteIt supports over 25 languages via CodeMirror 6, including JavaScript, TypeScript, Python, Rust, Go, SQL, HTML, CSS, Markdown, JSON, YAML, C, C++, Java, PHP, Bash, and plain text.",
+      "IPasteIt supports 21 languages including JavaScript, TypeScript, Python, Rust, Go, SQL, HTML, CSS, Markdown, JSON, YAML, C, C++, C#, Java, PHP, Ruby, Swift, XML, Bash, and plain text.",
   },
   {
     question: "How do I report malicious, phishing, or copyrighted content?",

@@ -2,6 +2,16 @@ import { getAllPastesRecord } from "./storage";
 import { Paste } from "./types";
 import { getByteLength } from "@/lib/utils";
 
+const SPAM_TITLE_PATTERN =
+  /(https?:\/\/|casino|crypto|airdrop|viagra|porn|betting|escort|whatsapp|telegram)/i;
+
+function isCleanPublicPaste(p: Paste): boolean {
+  if (p.visibility !== "public" || p.status !== "active") return false;
+  if (p.burn_after_reading || p.password_hash) return false;
+  if (p.title && SPAM_TITLE_PATTERN.test(p.title)) return false;
+  return true;
+}
+
 export interface ExploreQueryOptions {
   query?: string;
   language?: string;
@@ -49,9 +59,9 @@ export async function queryPublicPastes(options: ExploreQueryOptions): Promise<E
   const allPastes = await getAllPastesRecord();
   const now = Date.now();
 
-  // Filter only active, public, non-expired, unconsumed pastes
+  // Filter only active, public, non-expired, unconsumed, non-spam pastes
   let filtered = allPastes.filter((p) => {
-    if (p.visibility !== "public" || p.status !== "active") return false;
+    if (!isCleanPublicPaste(p)) return false;
     if (p.expires_at && new Date(p.expires_at).getTime() < now) return false;
     return true;
   });

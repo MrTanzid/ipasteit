@@ -23,7 +23,7 @@ export default function ContactPage() {
     "url": "https://ipasteit.bond/contact",
     "mainEntity": {
       "@type": "Organization",
-      "name": "IPasteIt Systems Inc.",
+      "name": "IPasteIt",
       "url": "https://ipasteit.bond",
       "email": "support@ipasteit.bond",
       "contactPoint": [
@@ -76,13 +76,10 @@ export default function ContactPage() {
             body: `For immediate takedown of pastes containing compromised credentials, malware, or unlawful material, use our interactive web reporting form at /report. Web reports automatically isolate suspect slugs for edge reviewer inspection.`,
           },
           {
-            heading: "3. Corporate & Mailing Address",
-            body: `IPasteIt Systems Inc.
-548 Market St, Suite 49201
-San Francisco, CA 94104
-United States
-
-Server & Edge Infrastructure Status: https://ipasteit.bond (All Systems Operational)`,
+            heading: "3. Platform Status & Official Domain",
+            body: `IPasteIt Official Domain: https://ipasteit.bond
+Security Policy (RFC 9116): https://ipasteit.bond/.well-known/security.txt
+Abuse Takedown Form: https://ipasteit.bond/report`,
           },
         ]}
       />

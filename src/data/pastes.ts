@@ -3,26 +3,37 @@ import {
   getPasteRecord,
   updatePasteRecord,
   deletePasteRecord,
+  consumeBurnPasteRecord,
 } from "./storage";
-import { Paste, PasteCreatePayload, PasteCreateResult } from "./types";
+import { Paste, PasteCreatePayload, PasteCreateResult, PasteUpdatePayload } from "./types";
 import {
   generateSecureSlug,
   generateManagementToken,
   sha256,
+  hashPassword,
+  verifyPasswordHash,
   calculateExpirationDate,
   verifyTokenHash,
 } from "./crypto";
+import {
+  isEncryptedEnvelope,
+  computeVerifierForEnvelope,
+  decryptClientSide,
+} from "@/lib/client-crypto";
 
 const MAX_ANON_BYTES = 512 * 1024; // 512 KB
 
 export async function createPaste(
   payload: PasteCreatePayload,
-  userId: string | null = null
+  userId: string | null = null,
+  accessToken?: string | null
 ): Promise<PasteCreateResult> {
   if (typeof window !== "undefined") {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
     const res = await fetch("/api/pastes", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
@@ -45,7 +56,7 @@ export async function createPaste(
   const deletionTokenHash = managementToken ? sha256(managementToken) : null;
   const passwordHash =
     payload.password && payload.password.trim().length > 0
-      ? sha256(payload.password)
+      ? hashPassword(payload.password)
       : null;
   const expiresAt = calculateExpirationDate(payload.expiration);
 
@@ -90,12 +101,22 @@ export async function createPaste(
   };
 }
 
+export interface ProtectedPasteMeta {
+  slug: string;
+  isProtected: true;
+  isClientEncrypted?: boolean;
+  authMeta?: { authSalt: string; iter: number } | null;
+  expiresAt?: string | null;
+  createdAt?: string;
+}
+
 export async function getPasteBySlug(
   slug: string,
   options: { peek?: boolean } = {}
 ): Promise<{
   paste?: Paste;
   isProtected?: boolean;
+  protectedMeta?: ProtectedPasteMeta;
   isBurned?: boolean;
   isExpired?: boolean;
   notFound?: boolean;
@@ -115,7 +136,7 @@ export async function getPasteBySlug(
       if (!res.ok) return { notFound: true };
       const data = await res.json();
       if (data.isProtected) {
-        return { isProtected: true, paste: data };
+        return { isProtected: true, protectedMeta: data, paste: data };
       }
       return { paste: data };
     } catch {
@@ -128,40 +149,34 @@ export async function getPasteBySlug(
     return { notFound: true };
   }
 
-  // Check Expiration
   if (paste.expires_at && new Date(paste.expires_at).getTime() < Date.now()) {
     paste.status = "expired";
     await updatePasteRecord(slug, { status: "expired" });
     return { isExpired: true };
   }
 
-  // Check Consumed / Burned
   if (paste.status === "consumed") {
     return { isBurned: true };
   }
 
-  // Password Protected Check
   if (paste.password_hash) {
     return {
       isProtected: true,
       paste: {
         ...paste,
-        content: "", // Redact content until unlocked
+        content: "",
       },
     };
   }
 
-  // Atomic Burn After Reading (skip if peeking)
   if (paste.burn_after_reading && !options.peek) {
-    paste.status = "consumed";
-    paste.consumed_at = new Date().toISOString();
-    await updatePasteRecord(slug, {
-      status: "consumed",
-      consumed_at: paste.consumed_at,
-    });
+    const consumed = await consumeBurnPasteRecord(slug);
+    if (!consumed) {
+      return { isBurned: true };
+    }
+    return { paste: consumed };
   }
 
-  // Increment view counter (skip if peeking)
   if (!options.peek) {
     paste.view_count += 1;
     await updatePasteRecord(slug, { view_count: paste.view_count });
@@ -170,34 +185,51 @@ export async function getPasteBySlug(
   return { paste };
 }
 
-export async function unlockPaste(slug: string, passwordAttempt: string): Promise<Paste | null> {
+export async function unlockPaste(
+  slug: string,
+  passwordAttempt: string,
+  authMeta?: { authSalt: string; iter: number } | null
+): Promise<Paste | null> {
   if (typeof window !== "undefined") {
+    let secretToSend = passwordAttempt;
+    if (authMeta?.authSalt) {
+      const dummyEnvelope = `IPASTE_E2EE_V1:${JSON.stringify({
+        v: 1,
+        authSalt: authMeta.authSalt,
+        iter: authMeta.iter,
+      })}`;
+      const verifier = await computeVerifierForEnvelope(dummyEnvelope, passwordAttempt);
+      if (verifier) secretToSend = verifier;
+    }
+
     const res = await fetch(`/api/pastes/${encodeURIComponent(slug)}/unlock`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: passwordAttempt }),
+      body: JSON.stringify({ password: secretToSend }),
     });
     if (!res.ok) return null;
-    return await res.json();
+    const paste = (await res.json()) as Paste;
+    if (isEncryptedEnvelope(paste.content)) {
+      paste.content = await decryptClientSide(paste.content, passwordAttempt);
+    }
+    return paste;
   }
 
   const paste = await getPasteRecord(slug);
   if (!paste || paste.status !== "active") return null;
+  if (paste.expires_at && new Date(paste.expires_at).getTime() < Date.now()) {
+    await updatePasteRecord(slug, { status: "expired" });
+    return null;
+  }
   if (!paste.password_hash) return paste;
 
-  const attemptHash = sha256(passwordAttempt);
-  if (attemptHash !== paste.password_hash) {
+  if (!verifyPasswordHash(passwordAttempt, paste.password_hash)) {
     return null;
   }
 
-  // If Burn-After-Reading was paired with password, consume on successful unlock
   if (paste.burn_after_reading) {
-    paste.status = "consumed";
-    paste.consumed_at = new Date().toISOString();
-    await updatePasteRecord(slug, {
-      status: "consumed",
-      consumed_at: paste.consumed_at,
-    });
+    const consumed = await consumeBurnPasteRecord(slug);
+    return consumed;
   }
 
   paste.view_count += 1;
@@ -205,15 +237,62 @@ export async function unlockPaste(slug: string, passwordAttempt: string): Promis
   return paste;
 }
 
+export async function updatePaste(
+  slug: string,
+  updates: PasteUpdatePayload,
+  managementToken?: string,
+  userId?: string,
+  accessToken?: string | null
+): Promise<Paste | null> {
+  if (typeof window !== "undefined") {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (managementToken) headers["x-management-token"] = managementToken;
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    const res = await fetch(`/api/pastes/${encodeURIComponent(slug)}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(updates),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  }
+
+  const paste = await getPasteRecord(slug);
+  if (!paste || paste.status !== "active") return null;
+
+  const isAuthorized =
+    Boolean(userId && paste.user_id === userId) ||
+    Boolean(managementToken && paste.deletion_token_hash && verifyTokenHash(managementToken, paste.deletion_token_hash));
+
+  if (!isAuthorized) return null;
+
+  const nextUpdates: Partial<Paste> = {
+    updated_at: new Date().toISOString(),
+  };
+  if (updates.title !== undefined) nextUpdates.title = updates.title.trim() || null;
+  if (updates.content !== undefined && updates.content.trim().length > 0) {
+    nextUpdates.content = updates.content;
+  }
+  if (updates.syntax !== undefined) nextUpdates.syntax = updates.syntax;
+  if (updates.visibility !== undefined) {
+    nextUpdates.visibility = updates.visibility;
+    nextUpdates.is_discoverable = updates.visibility === "public";
+  }
+
+  await updatePasteRecord(slug, nextUpdates);
+  return { ...paste, ...nextUpdates };
+}
+
 export async function deletePaste(
   slug: string,
   managementToken?: string,
-  userId?: string
+  userId?: string,
+  accessToken?: string | null
 ): Promise<boolean> {
   if (typeof window !== "undefined") {
     const headers: Record<string, string> = {};
     if (managementToken) headers["x-management-token"] = managementToken;
-    if (userId) headers["x-user-id"] = userId;
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
     const res = await fetch(`/api/pastes/${encodeURIComponent(slug)}`, {
       method: "DELETE",
       headers,
@@ -224,7 +303,6 @@ export async function deletePaste(
   const paste = await getPasteRecord(slug);
   if (!paste) return false;
 
-  // Authorization check
   if (userId && paste.user_id === userId) {
     await deletePasteRecord(slug);
     return true;
@@ -239,4 +317,3 @@ export async function deletePaste(
 
   return false;
 }
-

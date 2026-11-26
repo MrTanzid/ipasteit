@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 
 const SLUG_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
 
@@ -32,11 +32,41 @@ export function sha256(text: string): string {
 }
 
 /**
- * Verifies a token against its stored hash.
+ * Hashes a password or client auth verifier with a random 16-byte salt using scrypt.
+ */
+export function hashPassword(secret: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const derived = scryptSync(secret, salt, 32).toString("hex");
+  return `scrypt$${salt}$${derived}`;
+}
+
+/**
+ * Verifies a password or client auth verifier against a stored scrypt or legacy SHA-256 hash.
+ */
+export function verifyPasswordHash(secret: string, storedHash: string): boolean {
+  if (storedHash.startsWith("scrypt$")) {
+    const parts = storedHash.split("$");
+    if (parts.length !== 3) return false;
+    const [, salt, expectedHex] = parts;
+    const derived = scryptSync(secret, salt, 32);
+    const expected = Buffer.from(expectedHex, "hex");
+    if (derived.length !== expected.length) return false;
+    return timingSafeEqual(derived, expected);
+  }
+  const legacyHash = Buffer.from(sha256(secret), "hex");
+  const storedBuf = Buffer.from(storedHash, "hex");
+  if (legacyHash.length !== storedBuf.length) return false;
+  return timingSafeEqual(legacyHash, storedBuf);
+}
+
+/**
+ * Verifies a token against its stored hash in constant time.
  */
 export function verifyTokenHash(token: string, storedHash: string): boolean {
-  const hash = sha256(token);
-  return hash === storedHash;
+  const hash = Buffer.from(sha256(token), "hex");
+  const expected = Buffer.from(storedHash, "hex");
+  if (hash.length !== expected.length) return false;
+  return timingSafeEqual(hash, expected);
 }
 
 /**

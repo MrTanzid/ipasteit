@@ -35,11 +35,16 @@ const nextConfig = {
       },
       {
         // Google Search UGC & Platform Policy: prevent crawling/indexing of user pastes
+        // Allow iframe embedding for /p/* snippets while keeping X-Frame-Options: DENY elsewhere
         source: "/p/:path*",
         headers: [
           {
             key: "X-Robots-Tag",
             value: "noindex, nofollow, noarchive",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
           },
         ],
       },

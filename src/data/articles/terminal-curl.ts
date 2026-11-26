@@ -16,13 +16,29 @@ export const TERMINAL_CURL_ARTICLE: BlogArticle = {
     "ipasteit api",
   ],
   author: {
-    name: "Jordan Vance",
-    handle: "@jvance",
-    role: "Infrastructure Lead",
+    name: "IPasteIt Infrastructure",
+    handle: "@ipasteit",
+    role: "CLI & Edge Team",
   },
-  publishedAt: "November 14, 2026",
+  publishedAt: "November 5, 2026",
+  updatedAt: "November 26, 2026",
+  isoDate: "2026-11-05T09:00:00Z",
   readingTime: "11 min read",
   featured: false,
+  keyTakeaways: [
+    {
+      title: "1-Line stdin Piping",
+      detail: "Pipe server logs or git diffs via curl --data-binary @- directly to /api/pastes without an API key.",
+    },
+    {
+      title: "Header Flags",
+      detail: "Control title, syntax, expiration, and burn-after-reading inline using x-paste-* headers or query params.",
+    },
+    {
+      title: "Clean Raw Streams",
+      detail: "Fetch /raw/{slug} as strict text/plain UTF-8 with nosniff headers and zero HTML wrapper.",
+    },
+  ],
   faqs: [
     {
       question: "Do I need an API key to pipe terminal logs to IPasteIt?",

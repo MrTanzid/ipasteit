@@ -14,7 +14,7 @@ export async function generateMetadata({
 
     if (!article) {
       return {
-        title: "Article Not Found | IPasteIt",
+        title: "Article Not Found",
       };
     }
 
@@ -25,9 +25,10 @@ export async function generateMetadata({
       "code sharing",
       "developer tools",
     ];
+    const isoPublished = article.isoDate || new Date(article.publishedAt).toISOString();
 
     return {
-      title: `${article.title} | IPasteIt`,
+      title: article.title,
       description: article.excerpt,
       keywords,
       alternates: {
@@ -48,7 +49,7 @@ export async function generateMetadata({
         title: `${article.title} | IPasteIt`,
         description: article.excerpt,
         type: "article",
-        publishedTime: article.publishedAt,
+        publishedTime: isoPublished,
         authors: [article.author.name],
         url: `https://ipasteit.bond/blog/${article.slug}`,
         siteName: "IPasteIt",
@@ -70,7 +71,7 @@ export async function generateMetadata({
     };
   } catch {
     return {
-      title: "Blog Article | IPasteIt",
+      title: "Blog Article",
     };
   }
 }
@@ -88,6 +89,11 @@ export default async function BlogArticlePage({
       notFound();
     }
 
+    const isoPublished = article.isoDate || new Date(article.publishedAt).toISOString();
+    const isoModified = article.updatedAt
+      ? new Date(article.updatedAt).toISOString()
+      : isoPublished;
+
     const schemas: any[] = [
       {
         "@type": "TechArticle",
@@ -95,14 +101,15 @@ export default async function BlogArticlePage({
         headline: article.title,
         description: article.excerpt,
         url: `https://ipasteit.bond/blog/${article.slug}`,
-        datePublished: article.publishedAt,
-        dateModified: article.publishedAt,
+        datePublished: isoPublished,
+        dateModified: isoModified,
         articleSection: article.category,
         keywords: article.keywords?.join(", "),
         author: {
           "@type": "Person",
           name: article.author.name,
           jobTitle: article.author.role,
+          url: "https://ipasteit.bond/about",
         },
         publisher: {
           "@type": "Organization",

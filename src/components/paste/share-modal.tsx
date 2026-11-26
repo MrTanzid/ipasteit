@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Copy, Check, QrCode, ExternalLink, X, Terminal, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { copyToClipboard as safeCopy } from "@/lib/utils";
 
 export interface ShareModalProps {
@@ -60,34 +61,21 @@ export function ShareModal({
   };
 
   const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-    `Check out this snippet on @PasteBin: ${shareUrl}`
+    `Check out this snippet on IPasteIt: ${shareUrl}`
   )}`;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-surface-container-lowest border border-outline-variant rounded p-space-lg shadow-xl space-y-space-md animate-popover"
-      >
+    <ModalDialog isOpen={isOpen} onClose={onClose} ariaLabel="Share Paste" maxWidthClass="max-w-lg">
+      <div className="space-y-space-md">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-outline-variant pb-space-sm">
           <div className="flex items-center gap-2">
             <Share2 className="w-4 h-4 text-primary" />
             <h2 className="text-headline-sm font-semibold text-on-surface">Share Paste</h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"
-          >
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close share dialog">
             <X className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
 
         {/* Share Link Input */}
@@ -176,7 +164,7 @@ export function ShareModal({
           )}
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 }
 

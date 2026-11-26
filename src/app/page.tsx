@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import { HomeScreen } from "@/pages/home-screen";
+import { queryPublicPastes } from "@/data/explore";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "IPasteIt — Utilitarian Developer Text & Code Sharing",
+  title: {
+    absolute: "IPasteIt — Free Encrypted Pastebin & Terminal Code Sharing",
+  },
   description:
-    "Fast, zero-clutter developer text and code sharing. Ephemeral burn-after-reading, client-side zero-knowledge encryption, and instant terminal curl streaming.",
+    "Fast, ad-free developer pastebin with client-side AES-256-GCM encryption, burn-after-reading links, secret scrubbing, and 1-line terminal curl piping.",
   alternates: {
     canonical: "https://ipasteit.bond",
   },
   openGraph: {
-    title: "IPasteIt — Utilitarian Developer Text & Code Sharing",
+    title: "IPasteIt — Free Encrypted Pastebin & Terminal Code Sharing",
     description:
-      "Share code snippets, configurations, and logs with zero friction. Instant curl endpoints and client-side encryption.",
+      "Share code snippets, configurations, and logs with zero friction. Instant curl endpoints and client-side AES-256-GCM encryption.",
     url: "https://ipasteit.bond",
     siteName: "IPasteIt",
     locale: "en_US",
@@ -27,13 +32,20 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "IPasteIt — Utilitarian Developer Text & Code Sharing",
+    title: "IPasteIt — Free Encrypted Pastebin & Terminal Code Sharing",
     description:
-      "Share code snippets and logs with zero friction. Ephemeral burn protection and instant curl piping.",
+      "Share code snippets and logs with zero friction. Ephemeral burn protection, client-side encryption, and instant curl piping.",
     images: ["https://ipasteit.bond/og-image.png"],
   },
 };
 
-export default function HomePage() {
-  return <HomeScreen />;
+export default async function HomePage() {
+  const recent = await queryPublicPastes({ limit: 5 }).catch(() => ({
+    pastes: [],
+    total: 0,
+    page: 1,
+    totalPages: 1,
+  }));
+
+  return <HomeScreen initialRecentPastes={recent.pastes} />;
 }

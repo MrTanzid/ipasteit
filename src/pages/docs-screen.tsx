@@ -2,51 +2,82 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Search, BookOpen, Copy, Check, Terminal } from "lucide-react";
+import { Search, Copy, Check } from "lucide-react";
 import { SubHeaderBar } from "@/components/layout/sub-header-bar";
 import { TableOfContents } from "@/components/layout/table-of-contents";
-import { DOC_SECTIONS, DocSection } from "@/data/docs";
+import { DOC_SECTIONS } from "@/data/docs";
 import { copyToClipboard } from "@/lib/utils";
+import { MarkdownContent } from "@/components/blog/markdown-content";
 
-export function DocsScreen() {
-  const [selectedId, setSelectedId] = useState(DOC_SECTIONS[0].id);
-  const [copied, setCopied] = useState(false);
-  const activeSection = DOC_SECTIONS.find((s) => s.id === selectedId) || DOC_SECTIONS[0];
+export interface DocsScreenProps {
+  initialSectionId?: string;
+}
 
-  const handleCopy = async () => {
-    const ok = await copyToClipboard(activeSection.content);
+export function DocsScreen({ initialSectionId }: DocsScreenProps = {}) {
+  const [search, setSearch] = useState("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const activeSection =
+    DOC_SECTIONS.find((s) => s.id === initialSectionId) || null;
+
+  const visibleSections = activeSection
+    ? [activeSection]
+    : DOC_SECTIONS.filter(
+        (s) =>
+          !search.trim() ||
+          s.title.toLowerCase().includes(search.toLowerCase()) ||
+          s.summary.toLowerCase().includes(search.toLowerCase())
+      );
+
+  const handleCopy = async (id: string, content: string) => {
+    const ok = await copyToClipboard(content);
     if (ok) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
     }
   };
 
   return (
     <>
       <SubHeaderBar
-        breadcrumbs={[{ label: "docs", href: "/docs" }, { label: activeSection.id }]}
+        breadcrumbs={
+          activeSection
+            ? [
+                { label: "docs", href: "/docs" },
+                { label: activeSection.id },
+              ]
+            : [{ label: "docs", href: "/docs" }, { label: "all" }]
+        }
         tag="REST & CLI"
         tagVariant="default"
       />
 
       <div className="w-full flex-1 flex flex-col md:flex-row max-w-[1720px] mx-auto min-h-screen">
-        {/* Mobile Topic Selector (< md) */}
-        <div className="md:hidden border-b border-outline-variant bg-surface-container-lowest p-3.5 space-y-1.5">
-          <label htmlFor="mobile-doc-topic" className="block text-[11px] font-mono text-primary font-semibold uppercase tracking-wider">
-            Documentation Section
-          </label>
-          <select
-            id="mobile-doc-topic"
-            value={selectedId}
-            onChange={(e) => setSelectedId(e.target.value)}
-            className="w-full bg-surface-container-low border border-outline-variant rounded px-3 py-2 font-sans text-sm text-on-surface focus:outline-none focus:border-primary min-h-[42px]"
+        {/* Mobile Topic Links (< md) */}
+        <div className="md:hidden border-b border-outline-variant bg-surface-container-lowest p-3.5 flex flex-wrap gap-1.5">
+          <Link
+            href="/docs"
+            className={`px-2.5 py-1 rounded text-xs font-mono border ${
+              !activeSection
+                ? "bg-primary text-on-primary border-primary"
+                : "bg-surface-container-low border-outline-variant text-on-surface"
+            }`}
           >
-            {DOC_SECTIONS.map((sec) => (
-              <option key={sec.id} value={sec.id}>
-                [{sec.category}] {sec.title}
-              </option>
-            ))}
-          </select>
+            All Docs
+          </Link>
+          {DOC_SECTIONS.map((sec) => (
+            <Link
+              key={sec.id}
+              href={`/docs/${sec.id}`}
+              className={`px-2.5 py-1 rounded text-xs font-mono border ${
+                activeSection?.id === sec.id
+                  ? "bg-primary text-on-primary border-primary"
+                  : "bg-surface-container-low border-outline-variant text-on-surface"
+              }`}
+            >
+              {sec.title}
+            </Link>
+          ))}
         </div>
 
         {/* Left Navigation Sidebar (Desktop >= md) */}
@@ -56,14 +87,29 @@ export function DocsScreen() {
               <Search className="w-4 h-4 absolute left-2.5 text-secondary" />
               <input
                 type="text"
-                placeholder="Filter docs... (⌘K)"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Filter docs..."
                 className="w-full bg-surface-container-low border border-outline-variant pl-8 pr-3 py-1 font-mono text-[12px] text-on-surface rounded focus:outline-none focus:border-primary"
               />
             </div>
           </div>
 
           <nav className="p-space-md space-y-space-md flex-1">
-            {["GETTING STARTED", "CORE API", "CLI & SDKs"].map((cat) => {
+            <div>
+              <Link
+                href="/docs"
+                className={`block px-2 py-1.5 rounded text-body-sm font-medium ${
+                  !activeSection
+                    ? "bg-surface-container-high text-primary font-semibold border-l-2 border-primary"
+                    : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low"
+                }`}
+              >
+                Complete Reference
+              </Link>
+            </div>
+
+            {["GETTING STARTED", "CORE API", "SECURITY"].map((cat) => {
               const items = DOC_SECTIONS.filter((s) => s.category === cat);
               if (items.length === 0) return null;
               return (
@@ -74,11 +120,10 @@ export function DocsScreen() {
                   <ul className="space-y-0.5 text-body-sm">
                     {items.map((sec) => (
                       <li key={sec.id}>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedId(sec.id)}
+                        <Link
+                          href={`/docs/${sec.id}`}
                           className={`w-full flex items-center justify-between px-2 py-1.5 rounded text-left transition-colors ${
-                            selectedId === sec.id
+                            activeSection?.id === sec.id
                               ? "bg-surface-container-high text-primary font-semibold border-l-2 border-primary"
                               : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low"
                           }`}
@@ -89,7 +134,7 @@ export function DocsScreen() {
                               {sec.badge}
                             </span>
                           )}
-                        </button>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -99,39 +144,59 @@ export function DocsScreen() {
           </nav>
         </aside>
 
-        {/* Center / Main Content Area */}
-        <main className="flex-1 max-w-4xl p-space-md md:p-space-xl space-y-space-lg">
-          <div className="border-b border-outline-variant pb-4">
-            <span className="text-[12px] font-sans text-primary font-medium">
-              {activeSection.category}
-            </span>
-            <h1 className="text-headline-lg font-bold text-on-surface tracking-tight mt-1">
-              {activeSection.title}
-            </h1>
-            <p className="text-body-md text-on-surface-variant mt-2 leading-relaxed">
-              {activeSection.summary}
-            </p>
-          </div>
-
-          <div className="prose max-w-none text-on-surface space-y-4 leading-relaxed font-sans">
-            <h2 className="text-headline-sm font-semibold text-on-surface">
-              Technical Implementation & Examples
-            </h2>
-            <div className="p-4 bg-surface-container-low border border-outline-variant rounded font-mono text-[13px] leading-[22px] whitespace-pre-wrap">
-              {activeSection.content}
+        {/* Main Content Area — Renders full visible documentation for crawlers & users */}
+        <main className="flex-1 max-w-4xl p-space-md md:p-space-xl space-y-10">
+          {!activeSection && (
+            <div className="border-b border-outline-variant pb-5">
+              <h1 className="text-headline-lg font-bold text-on-surface tracking-tight">
+                IPasteIt Developer Documentation & REST / cURL API
+              </h1>
+              <p className="text-body-md text-on-surface-variant mt-2 leading-relaxed">
+                Complete technical reference for anonymous paste creation, 1-line curl piping, raw plaintext streaming, client-side AES-256-GCM encryption, and atomic burn-after-reading.
+              </p>
             </div>
-          </div>
+          )}
 
-          <div className="pt-4 border-t border-outline-variant flex items-center justify-between">
-            <span className="text-[12px] font-sans text-on-surface-variant">Version 1.0 (REST & cURL)</span>
-            <button
-              onClick={handleCopy}
-              className="text-primary text-[12px] font-sans flex items-center gap-1.5 hover:underline font-medium"
-            >
-              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? "Copied" : "Copy section"}</span>
-            </button>
-          </div>
+          {visibleSections.map((section) => (
+            <section key={section.id} id={section.id} className="space-y-4 pb-8 border-b border-outline-variant last:border-b-0">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="text-[11px] font-mono text-primary font-semibold uppercase tracking-wider">
+                    {section.category}
+                  </span>
+                  {activeSection ? (
+                    <h1 className="text-headline-lg font-bold text-on-surface tracking-tight mt-1">
+                      {section.title}
+                    </h1>
+                  ) : (
+                    <h2 className="text-2xl font-bold text-on-surface tracking-tight mt-1">
+                      <Link href={`/docs/${section.id}`} className="hover:text-primary transition-colors">
+                        {section.title}
+                      </Link>
+                    </h2>
+                  )}
+                  <p className="text-body-md text-on-surface-variant mt-1.5 leading-relaxed">
+                    {section.summary}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopy(section.id, section.content)}
+                  className="text-primary text-[12px] font-mono flex items-center gap-1.5 hover:underline font-medium shrink-0 mt-1"
+                >
+                  {copiedId === section.id ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  <span>{copiedId === section.id ? "Copied" : "Copy"}</span>
+                </button>
+              </div>
+
+              <MarkdownContent content={section.content} />
+            </section>
+          ))}
         </main>
 
         {/* Right Sticky Table of Contents */}

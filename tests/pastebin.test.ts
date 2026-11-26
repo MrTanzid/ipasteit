@@ -11,8 +11,16 @@ import {
   createPaste,
   getPasteBySlug,
   unlockPaste,
+  updatePaste,
   deletePaste,
 } from "../src/data/pastes";
+import {
+  encryptClientSide,
+  computeVerifierForEnvelope,
+  decryptClientSide,
+  isEncryptedEnvelope,
+} from "../src/lib/client-crypto";
+import { sanitizeSecrets } from "../src/lib/sanitize-secrets";
 
 test("1. Cryptographic Slug Entropy", () => {
   const slug = generateSecureSlug(10);
@@ -157,4 +165,74 @@ test("8. Peeking does not consume Burn-After-Reading paste", async () => {
   const burned = await getPasteBySlug(result.slug);
   assert.equal(burned.isBurned, true);
 });
+
+test("9. Client-side AES-256-GCM Zero-Knowledge Encryption & Decryption", async () => {
+  const secretText = "DB_PASS=super_secret_9911\nconsole.log('hi');";
+  const passphrase = "correct-horse-battery-staple";
+
+  const { encryptedContent, authVerifier } = await encryptClientSide(secretText, passphrase);
+  assert.equal(isEncryptedEnvelope(encryptedContent), true);
+  assert.equal(encryptedContent.includes("super_secret_9911"), false);
+
+  const created = await createPaste({
+    title: "e2ee.env",
+    content: encryptedContent,
+    syntax: "plaintext",
+    visibility: "unlisted",
+    expiration: "1h",
+    password: authVerifier,
+    isClientEncrypted: true,
+  });
+
+  assert.equal(created.isProtected, true);
+
+  const wrongVerifier = await computeVerifierForEnvelope(encryptedContent, "wrong-pass");
+  assert.ok(wrongVerifier);
+  const failedUnlock = await unlockPaste(created.slug, wrongVerifier);
+  assert.equal(failedUnlock, null);
+
+  const rightVerifier = await computeVerifierForEnvelope(encryptedContent, passphrase);
+  assert.ok(rightVerifier);
+  const unlocked = await unlockPaste(created.slug, rightVerifier);
+  assert.ok(unlocked);
+
+  const decrypted = await decryptClientSide(unlocked.content, passphrase);
+  assert.equal(decrypted, secretText);
+});
+
+test("10. Anonymous Paste Editing via Management Token", async () => {
+  const created = await createPaste({
+    title: "draft.ts",
+    content: "const v = 1;",
+    syntax: "typescript",
+    visibility: "unlisted",
+    expiration: "1d",
+  });
+
+  const denied = await updatePaste(created.slug, { content: "const v = 2;" }, "pb_mgmt_invalid");
+  assert.equal(denied, null);
+
+  const updated = await updatePaste(
+    created.slug,
+    { title: "final.ts", content: "const v = 2;" },
+    created.managementToken
+  );
+  assert.ok(updated);
+  assert.equal(updated.title, "final.ts");
+  assert.equal(updated.content, "const v = 2;");
+});
+
+test("11. Secret Sanitizer Redacts Credentials", () => {
+  const raw = [
+    "DATABASE_URL=postgres://admin:mySecretPass99@db.example.com:5432/app",
+    "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE",
+    "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0In0.sig1234567890",
+  ].join("\n");
+
+  const res = sanitizeSecrets(raw);
+  assert.equal(res.redactedCount >= 3, true);
+  assert.equal(res.sanitized.includes("mySecretPass99"), false);
+  assert.equal(res.sanitized.includes("AKIAIOSFODNN7EXAMPLE"), false);
+});
+
 

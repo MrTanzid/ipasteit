@@ -80,7 +80,7 @@ export function BrandLogo({ className, showDomain = false, size = "md" }: BrandL
             textSizes[size]
           )}
         >
-          IPaste<span className="text-[#00E599]">It</span>
+          IPaste<span className="text-primary">It</span>
         </span>
 
         {showDomain && (

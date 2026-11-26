@@ -9,13 +9,14 @@ import { CodeViewer } from "@/components/paste/code-viewer";
 import { QrModal } from "@/components/paste/qr-modal";
 import { EmbedModal } from "@/components/paste/embed-modal";
 import { ShareModal } from "@/components/paste/share-modal";
+import { ManagePasteModal } from "@/components/paste/manage-paste-modal";
 import { PasswordChallengeScreen } from "./password-challenge-screen";
 import { ExpiredPasteScreen } from "./expired-paste-screen";
 import { getPasteBySlug } from "@/data/pastes";
 import { Paste } from "@/data/types";
 import { formatDateRel, formatExpiry, formatBytes, getByteLength } from "@/lib/utils";
 
-export function PasteViewerScreen({ slug = "x94g2k" }: { slug?: string } = {}) {
+export function PasteViewerScreen({ slug = "" }: { slug?: string } = {}) {
   const [paste, setPaste] = useState<Paste | null>(null);
   const [isProtected, setIsProtected] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
@@ -25,6 +26,7 @@ export function PasteViewerScreen({ slug = "x94g2k" }: { slug?: string } = {}) {
   const [showQr, setShowQr] = useState(false);
   const [showEmbed, setShowEmbed] = useState(false);
   const [showShare, setShowShare] = useState(false);
+  const [showManage, setShowManage] = useState(false);
 
   const fetchPaste = async () => {
     setLoading(true);
@@ -138,6 +140,7 @@ export function PasteViewerScreen({ slug = "x94g2k" }: { slug?: string } = {}) {
             allowDuplicate={paste.allow_duplicate}
             onOpenQr={() => setShowQr(true)}
             onOpenShare={() => setShowShare(true)}
+            onOpenManage={paste.burn_after_reading ? undefined : () => setShowManage(true)}
             onOpenReport={() => window.location.assign(`/report?slug=${slug}`)}
           />
         </div>
@@ -161,6 +164,16 @@ export function PasteViewerScreen({ slug = "x94g2k" }: { slug?: string } = {}) {
           onClose={() => setShowShare(false)}
           title={paste.title || undefined}
           onOpenQr={() => setShowQr(true)}
+        />
+        <ManagePasteModal
+          slug={slug}
+          currentTitle={paste.title || ""}
+          currentContent={paste.content}
+          currentSyntax={paste.syntax}
+          isOpen={showManage}
+          onClose={() => setShowManage(false)}
+          onUpdated={(updated) => setPaste(updated)}
+          onDeleted={() => setNotFound(true)}
         />
       </main>
     </>

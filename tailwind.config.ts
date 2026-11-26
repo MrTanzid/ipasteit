@@ -51,12 +51,12 @@ const config: Config = {
         "brand-aurora": "#00E599",
       },
       borderRadius: {
-        DEFAULT: "0.125rem",
+        DEFAULT: "0.25rem",
         sm: "0.125rem",
         md: "0.25rem",
         lg: "0.375rem",
         xl: "0.5rem",
-        full: "0.75rem",
+        full: "9999px",
       },
       spacing: {
         "space-xs": "0.25rem",

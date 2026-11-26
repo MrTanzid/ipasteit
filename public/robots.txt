@@ -11,7 +11,6 @@ Allow: /manifest.webmanifest
 Allow: /logo.svg
 Allow: /llms.txt
 Allow: /llms-full.txt
-Allow: /ads.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
@@ -28,6 +27,10 @@ Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /download/
+Disallow: /p/*/edit
+Disallow: /p/*/created
+Disallow: /raw/
 
 # Anthropic Claude Search (Citation & Answer Engine)
 User-agent: Claude-SearchBot
@@ -37,6 +40,10 @@ Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /download/
+Disallow: /p/*/edit
+Disallow: /p/*/created
+Disallow: /raw/
 
 # Perplexity AI Search (Real-Time Answer Engine)
 User-agent: PerplexityBot
@@ -46,6 +53,10 @@ Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /download/
+Disallow: /p/*/edit
+Disallow: /p/*/created
+Disallow: /raw/
 
 # OpenAI Foundation Model Training
 User-agent: GPTBot
@@ -55,6 +66,10 @@ Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /download/
+Disallow: /p/*/edit
+Disallow: /p/*/created
+Disallow: /raw/
 
 # Anthropic Foundation Model Training
 User-agent: ClaudeBot
@@ -64,6 +79,10 @@ Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /download/
+Disallow: /p/*/edit
+Disallow: /p/*/created
+Disallow: /raw/
 
 # Google Gemini Training & Grounding
 User-agent: Google-Extended
@@ -73,6 +92,10 @@ Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /download/
+Disallow: /p/*/edit
+Disallow: /p/*/created
+Disallow: /raw/
 
 # Apple Intelligence Training
 User-agent: Applebot-Extended
@@ -82,5 +105,9 @@ Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /dashboard/
+Disallow: /download/
+Disallow: /p/*/edit
+Disallow: /p/*/created
+Disallow: /raw/
 
 Sitemap: https://ipasteit.bond/sitemap.xml

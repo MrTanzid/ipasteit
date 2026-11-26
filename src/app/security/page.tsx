@@ -66,14 +66,14 @@ export default function SecurityPage() {
         sections={[
           {
             heading: "1. Zero-Knowledge Cryptography Implementation",
-            body: `IPasteIt implements true zero-knowledge client-side encryption for password-protected pastes. 
-• Key Derivation: Passphrases undergo PBKDF2 (100,000 iterations of SHA-256) or Argon2id with a unique 16-byte random salt generated via crypto.getRandomValues().
-• Cipher: Payloads are encrypted client-side using AES-GCM with a 256-bit key and 12-byte initialization vector (IV).
-• Verification Tag: An HMAC authentication tag verifies ciphertext integrity prior to decryption. The plaintext password and unencrypted payload never leave the client's browser.`,
+            body: `IPasteIt implements client-side zero-knowledge encryption for password-protected pastes created in the web editor. 
+• Key Derivation: Passphrases derive a 256-bit AES key and an independent authentication verifier in browser memory using PBKDF2-SHA256 (310,000 iterations per OWASP guidelines) with unique 16-byte random salts via crypto.getRandomValues().
+• Cipher: Payloads are encrypted client-side using WebCrypto AES-GCM with a 256-bit key and a fresh 12-byte initialization vector (IV).
+• Separation of Secrets: Neither the plaintext passphrase nor unencrypted code leaves the browser—the server only stores the IPASTE_E2EE_V1 ciphertext envelope and a scrypt-hashed verifier.`,
           },
           {
             heading: "2. Ephemeral Storage & Memory Destruction",
-            body: `Burn-After-Reading pastes are protected with atomic row locking (FOR UPDATE) in PostgreSQL. The moment the first successful read transaction completes, the record is immediately erased. Expired records are hard-purged via continuous edge vacuum routines.`,
+            body: `Burn-After-Reading pastes execute an atomic conditional status transition (WHERE status = 'active' RETURNING *) in PostgreSQL so concurrent readers cannot race. Unprotected burn pastes are consumed immediately on first read; password-protected burn pastes require valid verifier authentication before consumption.`,
           },
           {
             heading: "3. Responsible Vulnerability Disclosure Program",

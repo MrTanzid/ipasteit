@@ -7,16 +7,24 @@ export function BackToTop() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    let rafId = 0;
+    const checkScroll = () => {
+      rafId = 0;
+      const next = window.scrollY > 320;
+      setVisible((prev) => (prev === next ? prev : next));
+    };
+
     const handleScroll = () => {
-      if (window.scrollY > 320) {
-        setVisible(true);
-      } else {
-        setVisible(false);
+      if (!rafId) {
+        rafId = requestAnimationFrame(checkScroll);
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const scrollToTop = () => {
@@ -31,10 +39,9 @@ export function BackToTop() {
       onClick={scrollToTop}
       aria-label="Back to top"
       title="Back to top"
-      className="fixed bottom-6 right-6 z-40 p-2.5 rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:text-aurora hover:border-aurora hover:shadow-[0_0_15px_rgba(0,229,153,0.25)] transition-all duration-200 active:scale-95 group focus:outline-none focus:ring-2 focus:ring-aurora"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-40 min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:text-primary hover:border-primary transition-colors active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      <ArrowUp className="w-4 h-4 transition-transform group-hover:-translate-y-0.5" />
+      <ArrowUp className="w-4 h-4" aria-hidden="true" />
     </button>
   );
 }
-

@@ -1,62 +1,138 @@
+import { createBrowserClient } from "@supabase/ssr";
 import { UserProfile } from "./types";
-import { safeLocalStorageGet, safeLocalStorageSet } from "@/lib/utils";
 
-// Mock dev users
-const mockUsers: UserProfile[] = [
-  {
-    id: "usr-001",
-    email: "alex@ipasteit.bond",
-    displayName: "alexdev",
-    role: "admin",
-    createdAt: "2024-01-15T00:00:00Z",
-  },
-  {
-    id: "usr-002",
-    email: "developer@example.com",
-    displayName: "devuser",
-    role: "user",
-    createdAt: "2024-03-20T00:00:00Z",
-  },
-];
-
-let currentUser: UserProfile | null = null; // Default anonymous visitor for privacy-first paste creation
-
-export async function getCurrentUser(): Promise<UserProfile | null> {
-  if (typeof window !== "undefined") {
-    const stored = safeLocalStorageGet("pb_user_session");
-    if (!stored || stored === "anonymous") return null;
-    try {
-      return JSON.parse(stored);
-    } catch {
-      return null;
-    }
+function getBrowserSupabase() {
+  if (typeof window === "undefined") return null;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey || url.includes("your-project") || anonKey.includes("your-anon-key")) {
+    return null;
   }
-  return currentUser;
+  return createBrowserClient(url, anonKey);
 }
 
-export async function loginUser(email: string): Promise<UserProfile> {
-  let user = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
-  if (!user) {
-    user = {
-      id: `usr-${Date.now()}`,
-      email,
-      displayName: email.split("@")[0],
-      role: "user",
-      createdAt: new Date().toISOString(),
-    };
-    mockUsers.push(user);
+export function isSupabaseAuthConfigured(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  return Boolean(url && anonKey && !url.includes("your-project") && !anonKey.includes("your-anon-key"));
+}
+
+async function resolveProfile(
+  supabase: NonNullable<ReturnType<typeof getBrowserSupabase>>,
+  userId: string,
+  email: string,
+  createdAt?: string
+): Promise<UserProfile> {
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("display_name, avatar_url, role, created_at")
+    .eq("id", userId)
+    .maybeSingle();
+
+  return {
+    id: userId,
+    email,
+    displayName: profile?.display_name || (email ? email.split("@")[0] : `user-${userId.slice(0, 6)}`),
+    avatarUrl: profile?.avatar_url || undefined,
+    role: profile?.role === "admin" ? "admin" : "user",
+    createdAt: profile?.created_at || createdAt || new Date().toISOString(),
+  };
+}
+
+export async function getAccessToken(): Promise<string | null> {
+  const supabase = getBrowserSupabase();
+  if (!supabase) return null;
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
   }
-  currentUser = user;
-  if (typeof window !== "undefined") {
-    safeLocalStorageSet("pb_user_session", JSON.stringify(user));
+}
+
+export async function getCurrentUser(): Promise<UserProfile | null> {
+  const supabase = getBrowserSupabase();
+  if (!supabase) return null;
+
+  try {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data?.user) return null;
+    return await resolveProfile(
+      supabase,
+      data.user.id,
+      data.user.email || "",
+      data.user.created_at
+    );
+  } catch {
+    return null;
   }
-  return user;
+}
+
+export async function loginUser(email: string, password: string): Promise<UserProfile> {
+  const supabase = getBrowserSupabase();
+  if (!supabase) {
+    throw new Error("Authentication requires Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY).");
+  }
+
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error || !data.user) {
+    throw new Error(error?.message || "Invalid email or password.");
+  }
+
+  return await resolveProfile(
+    supabase,
+    data.user.id,
+    data.user.email || email,
+    data.user.created_at
+  );
+}
+
+export async function registerUser(
+  email: string,
+  password: string
+): Promise<{ user: UserProfile | null; requiresEmailConfirmation: boolean }> {
+  const supabase = getBrowserSupabase();
+  if (!supabase) {
+    throw new Error("Registration requires Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY).");
+  }
+
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  if (error) {
+    throw new Error(error.message || "Unable to create account.");
+  }
+
+  if (!data.session || !data.user) {
+    return { user: null, requiresEmailConfirmation: true };
+  }
+
+  const user = await resolveProfile(
+    supabase,
+    data.user.id,
+    data.user.email || email,
+    data.user.created_at
+  );
+  return { user, requiresEmailConfirmation: false };
+}
+
+export async function loginWithGitHub(): Promise<void> {
+  const supabase = getBrowserSupabase();
+  if (!supabase) {
+    throw new Error("GitHub OAuth requires Supabase environment configuration.");
+  }
+
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "github",
+    options: {
+      redirectTo: `${window.location.origin}/dashboard`,
+    },
+  });
+  if (error) {
+    throw new Error(error.message || "Unable to start GitHub OAuth flow.");
+  }
 }
 
 export async function logoutUser(): Promise<void> {
-  currentUser = null;
-  if (typeof window !== "undefined") {
-    safeLocalStorageSet("pb_user_session", "anonymous");
-  }
+  const supabase = getBrowserSupabase();
+  if (!supabase) return;
+  await supabase.auth.signOut().catch(() => {});
 }
-

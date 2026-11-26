@@ -42,11 +42,16 @@ export function PasteCreatedScreen({ slug = "x94g2k" }: { slug?: string } = {}) 
       }
     }
 
-    getPasteBySlug(slug, { peek: true })
-      .then((res) => {
-        if (res.paste) setPaste(res.paste);
+    if (token) {
+      fetch(`/api/pastes/${encodeURIComponent(slug)}?peek=true`, {
+        headers: { "x-management-token": token },
       })
-      .catch(() => {});
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && !data.error) setPaste(data);
+        })
+        .catch(() => {});
+    }
   }, [slug]);
 
   const shareUrl = `https://ipasteit.bond/p/${slug}`;
@@ -106,23 +111,24 @@ export function PasteCreatedScreen({ slug = "x94g2k" }: { slug?: string } = {}) 
 
       {/* 2. Share Link Box */}
       <div className="bg-surface-container-lowest border border-outline-variant rounded p-space-md md:p-space-lg mb-space-lg">
-        <label className="block text-[12px] font-sans font-medium text-on-surface mb-2">
+        <label htmlFor="share-link-input" className="block text-[12px] font-sans font-medium text-on-surface mb-2">
           Share Link
         </label>
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-space-sm">
-          <div className="relative flex-1 flex items-center bg-surface border border-outline-variant rounded px-space-md py-2 focus-within:border-primary">
+          <div className="relative flex-1 flex items-center bg-surface border border-outline-variant rounded px-space-md py-2 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40">
             <Link2 className="w-4 h-4 text-outline mr-2 shrink-0" />
             <input
+              id="share-link-input"
               type="text"
               readOnly
               value={shareUrl}
-              className="w-full bg-transparent font-mono text-body-md text-on-surface focus:outline-none border-none p-0 select-all"
+              className="w-full bg-transparent font-mono text-base md:text-body-md text-on-surface focus:outline-none border-none p-0 select-all"
             />
           </div>
 
           <div className="flex items-center flex-wrap gap-space-xs">
             <Button variant="primary" size="md" onClick={copyShareLink} className="flex items-center space-x-1 font-medium">
-              {copiedLink ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4" />}
+              {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copiedLink ? "Copied Link" : "Copy Link"}</span>
             </Button>
             <Link href={`/p/${slug}`} target="_blank">

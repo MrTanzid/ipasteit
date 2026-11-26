@@ -26,7 +26,7 @@ export default function TermsPage() {
       sections={[
         {
           heading: "1. Acceptance of Operational Agreement",
-          body: `By querying, creating pastes, streaming raw endpoints, or utilizing the web interface at ipasteit.bond ('the Platform'), you enter into a binding agreement with IPasteIt Systems Inc. If you do not accept these terms in their entirety, you must discontinue use immediately.`,
+          body: `By querying, creating pastes, streaming raw endpoints, or utilizing the web interface at ipasteit.bond ('the Platform'), you enter into a binding agreement with IPasteIt. If you do not accept these terms in their entirety, you must discontinue use immediately.`,
         },
         {
           heading: "2. Ephemeral Scratchpad Nature of Service",
@@ -51,7 +51,7 @@ Violative content is subject to automated edge filtering, quarantine, and perman
         },
         {
           heading: "6. Limitation of Liability & Warranty Disclaimer",
-          body: `THE SERVICE IS DELIVERED 'AS IS' AND 'AS AVAILABLE' WITHOUT EXPRESS OR IMPLIED WARRANTIES OF ANY KIND. TO THE FULLEST EXTENT PERMITTED BY LAW, IPASTEIT SYSTEMS SHALL NOT BE LIABLE FOR DIRECT, INDIRECT, INCIDENTAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES RESULTING FROM DATA LOSS, SERVER DOWNTIME, OR THIRD-PARTY MISUSE.`,
+          body: `THE SERVICE IS DELIVERED 'AS IS' AND 'AS AVAILABLE' WITHOUT EXPRESS OR IMPLIED WARRANTIES OF ANY KIND. TO THE FULLEST EXTENT PERMITTED BY LAW, IPASTEIT SHALL NOT BE LIABLE FOR DIRECT, INDIRECT, INCIDENTAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES RESULTING FROM DATA LOSS, SERVER DOWNTIME, OR THIRD-PARTY MISUSE.`,
         },
       ]}
     />

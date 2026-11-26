@@ -16,13 +16,29 @@ export const TOP_ALTERNATIVES_ARTICLE: BlogArticle = {
     "ipasteit",
   ],
   author: {
-    name: "Alex Dev",
-    handle: "@alexdev",
-    role: "Core Systems Engineer",
+    name: "IPasteIt Engineering",
+    handle: "@ipasteit",
+    role: "Core Systems Team",
   },
-  publishedAt: "November 14, 2026",
+  publishedAt: "November 2, 2026",
+  updatedAt: "November 26, 2026",
+  isoDate: "2026-11-02T09:00:00Z",
   readingTime: "12 min read",
   featured: true,
+  keyTakeaways: [
+    {
+      title: "Plaintext Risk",
+      detail: "Legacy paste sites store raw text on central disks and expose public feeds to automated credential scrapers.",
+    },
+    {
+      title: "Zero-Login Friction",
+      detail: "IPasteIt creates unlisted or client-encrypted pastes anonymously with a private management token for edits and deletion.",
+    },
+    {
+      title: "Terminal Compatibility",
+      detail: "Direct curl stdin uploads and raw text streams avoid Cloudflare CAPTCHA walls common on older tools.",
+    },
+  ],
   faqs: [
     {
       question: "Are public pastebin links indexed by search engines like Google?",
@@ -109,7 +125,7 @@ Client-side zero-knowledge encryption ensures that text is scrambled on your dev
 
 Traditional websites handle encryption on the server side. In that model, the host platform controls both the locks and the keys. If the server is compromised, all stored snippets can be decrypted by attackers.
 
-Modern platforms apply [NIST SP 800-132 standards](https://csrc.nist.gov/publications/detail/sp/800-132/final) using the native [W3C Web Cryptography API](https://www.w3.org/TR/WebCryptoAPI/). When you set a passphrase on IPasteIt, the browser derives an AES-256-GCM key locally using memory-hard Argon2id parameters. The secret key never crosses the network, ensuring complete confidentiality.
+Modern platforms apply [NIST SP 800-132 standards](https://csrc.nist.gov/publications/detail/sp/800-132/final) using the native [W3C Web Cryptography API](https://www.w3.org/TR/WebCryptoAPI/). When you set a passphrase on IPasteIt, the browser derives an AES-256-GCM key locally using PBKDF2-SHA256 (310,000 iterations). The secret key never crosses the network, ensuring complete confidentiality.
 
 ## How Do Security Headers and Content Security Policies Protect Paste Viewers?
 

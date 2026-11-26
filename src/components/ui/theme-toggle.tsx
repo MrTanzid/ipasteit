@@ -22,26 +22,33 @@ export function ThemeToggle() {
 
   const toggleTheme = () => {
     const nextDark = !isDark;
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
     setIsDark(nextDark);
     if (nextDark) {
-      document.documentElement.classList.add("dark");
+      root.classList.add("dark");
       safeLocalStorageSet("ipasteit_theme", "dark");
     } else {
-      document.documentElement.classList.remove("dark");
+      root.classList.remove("dark");
       safeLocalStorageSet("ipasteit_theme", "light");
     }
+    window.dispatchEvent(new CustomEvent("ipasteit-theme-change", { detail: { isDark: nextDark } }));
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove("theme-switching");
+      });
+    });
   };
 
   return (
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Toggle Theme"
-      title="Toggle Dark/Light Mode"
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={toggleTheme}
     >
       {isDark ? <Sun className="w-4 h-4 text-primary" /> : <Moon className="w-4 h-4 text-secondary" />}
     </Button>
   );
 }
-

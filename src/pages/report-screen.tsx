@@ -15,6 +15,7 @@ export function ReportScreen() {
   const [reporterEmail, setReporterEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const slug = searchParams ? searchParams.get("slug") : null;
@@ -28,6 +29,7 @@ export function ReportScreen() {
     if (!pasteUrl) return;
 
     setLoading(true);
+    setErrorMessage(null);
     try {
       const slugMatch = pasteUrl.match(/\/p\/([a-zA-Z0-9_-]+)/) || pasteUrl.match(/\/raw\/([a-zA-Z0-9_-]+)/);
       const targetSlug = slugMatch ? slugMatch[1] : pasteUrl.trim();
@@ -40,7 +42,7 @@ export function ReportScreen() {
       });
       setSubmitted(true);
     } catch {
-      alert("Failed to submit abuse report. Please retry.");
+      setErrorMessage("Failed to submit abuse report. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -94,7 +96,7 @@ export function ReportScreen() {
                     value={pasteUrl}
                     onChange={(e) => setPasteUrl(e.target.value)}
                     placeholder="https://ipasteit.bond/p/[slug] or [slug]"
-                    className="w-full bg-surface-container-lowest border border-outline-variant rounded p-2.5 font-mono text-[13px] text-on-surface focus:outline-none focus:border-primary"
+                    className="w-full min-h-[44px] bg-surface-container-lowest border border-outline-variant rounded p-2.5 font-mono text-base md:text-[13px] text-on-surface focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
                   />
                 </div>
 
@@ -144,7 +146,7 @@ export function ReportScreen() {
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder="Describe why this paste should be taken down..."
-                    className="w-full bg-surface-container-lowest border border-outline-variant rounded p-2.5 text-body-md text-on-surface focus:outline-none focus:border-primary"
+                    className="w-full bg-surface-container-lowest border border-outline-variant rounded p-2.5 text-base md:text-body-md text-on-surface focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
                   />
                 </div>
 
@@ -158,9 +160,15 @@ export function ReportScreen() {
                     value={reporterEmail}
                     onChange={(e) => setReporterEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full bg-surface-container-lowest border border-outline-variant rounded p-2 text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                    className="w-full min-h-[44px] bg-surface-container-lowest border border-outline-variant rounded p-2.5 text-base md:text-body-sm text-on-surface focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
                   />
                 </div>
+
+                {errorMessage && (
+                  <div role="alert" className="p-2.5 rounded border border-error/40 bg-error-container text-xs text-error">
+                    {errorMessage}
+                  </div>
+                )}
 
                 <Button variant="destructive" size="lg" type="submit" disabled={loading} className="w-full">
                   {loading ? "Submitting report..." : "Submit Abuse Report"}

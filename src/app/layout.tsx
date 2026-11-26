@@ -6,7 +6,6 @@ import { Footer } from "@/components/layout/footer";
 import { ScrollProgressBar } from "@/components/layout/scroll-progress-bar";
 import { BackToTop } from "@/components/layout/back-to-top";
 import { BrandSchema } from "@/components/layout/brand-schema";
-import { AdSenseScript } from "@/components/layout/adsense-script";
 import { GoogleTagManager } from "@/components/layout/google-tag-manager";
 import { GlobalErrorHandler } from "@/components/layout/global-error-handler";
 
@@ -54,11 +53,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google:
-      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
-      "google-site-verification-ipasteit-bond",
-  },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -110,17 +107,29 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('ipasteit_theme')||localStorage.getItem('pastebin_theme');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+          }}
+        />
         <BrandSchema />
-        <AdSenseScript />
         <GoogleTagManager />
       </head>
       <body className="font-sans antialiased flex flex-col min-h-screen">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-3 focus:py-2 focus:rounded focus:bg-primary focus:text-on-primary focus:text-xs focus:font-mono focus:font-semibold"
+        >
+          Skip to main content
+        </a>
         <GlobalErrorHandler />
         <ScrollProgressBar />
         <TopNav />
-        <div className="flex-1 flex flex-col">{children}</div>
+        <div id="main-content" tabIndex={-1} className="flex-1 flex flex-col focus:outline-none">
+          {children}
+        </div>
         <Footer />
         <BackToTop />
       </body>

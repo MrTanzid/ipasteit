@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { WrapText, Link2, Check, Eye, Code } from "lucide-react";
 import { formatBytes, getByteLength, copyToClipboard } from "@/lib/utils";
+import { highlightCodeLine } from "@/lib/syntax-highlight";
 import { MarkdownContent } from "@/components/blog/markdown-content";
 
 export interface CodeViewerProps {
@@ -81,8 +82,8 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
   return (
     <div className="border border-outline-variant rounded bg-surface-container-lowest overflow-hidden relative">
       {/* Code Header Mini-Toolbar */}
-      <div className="h-9 px-space-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between font-mono text-[11px] text-on-surface-variant">
-        <div className="flex items-center gap-space-md">
+      <div className="min-h-10 py-1.5 px-3 sm:px-space-md bg-surface-container-low border-b border-outline-variant flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-on-surface-variant">
+        <div className="flex items-center gap-2 sm:gap-space-md">
           <span className="font-semibold text-on-surface uppercase">{syntax}</span>
           <span>•</span>
           <span className="tabular-nums">{lines} lines</span>
@@ -90,7 +91,7 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
           <span>{formatBytes(byteSize)}</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center flex-wrap gap-2">
           {syntax === "markdown" && (
             <div className="flex rounded border border-outline-variant overflow-hidden mr-1">
               <button
@@ -146,13 +147,14 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
           <button
             type="button"
             onClick={() => setIsWrapped(!isWrapped)}
-            className={`flex items-center gap-1 px-2 py-0.5 rounded border transition-colors ${isWrapped
+            aria-pressed={isWrapped}
+            className={`flex items-center gap-1 px-2.5 py-1 min-h-[36px] sm:min-h-[28px] rounded border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isWrapped
                 ? "bg-surface-container border-outline text-primary font-semibold"
                 : "border-transparent text-on-surface-variant hover:text-on-surface"
               }`}
             title="Toggle Word Wrap"
           >
-            <WrapText className="w-3.5 h-3.5" />
+            <WrapText className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Wrap</span>
           </button>
         </div>
@@ -169,8 +171,9 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
         <div className="flex font-mono text-[13px] leading-[22px] min-h-[300px] overflow-x-auto bg-surface-container-lowest">
           {/* Line Numbers Gutter */}
           <div
-            aria-hidden="true"
-            className="select-none py-3 text-right bg-surface-container-low border-r border-outline-variant text-outline shrink-0 font-mono text-[12px] leading-[22px]"
+            role="group"
+            aria-label="Line number anchors"
+            className="select-none py-3 text-right bg-surface-container-low border-r border-outline-variant text-outline shrink-0 font-mono text-[12px] leading-[22px] flex flex-col"
           >
             {lineArray.map((_, i) => {
               const lineNum = i + 1;
@@ -180,17 +183,20 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
                 lineNum <= selectedRange.end;
 
               return (
-                <div
+                <button
                   key={i}
+                  type="button"
                   onClick={(e) => handleLineClick(lineNum, e)}
-                  className={`px-3 cursor-pointer transition-colors ${isSelected
-                      ? "text-aurora font-bold bg-aurora/10"
+                  aria-label={`Select line ${lineNum} (Shift-click for range)`}
+                  aria-pressed={Boolean(isSelected)}
+                  className={`px-3 text-right cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${isSelected
+                      ? "text-primary font-bold bg-primary/10"
                       : "hover:text-on-surface hover:bg-surface-container"
                     }`}
                   title={`Click to link line ${lineNum} (Shift-click for range)`}
                 >
                   {lineNum}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -213,7 +219,7 @@ export function CodeViewer({ content, syntax, lines }: CodeViewerProps) {
                       : "border-l-2 border-transparent"
                     } ${isWrapped ? "whitespace-pre-wrap break-words" : "whitespace-pre"}`}
                 >
-                  <code>{lineText || " "}</code>
+                  <code>{highlightCodeLine(lineText || " ", syntax)}</code>
                 </div>
               );
             })}

@@ -3,10 +3,15 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogIn, UserPlus, Shield, Lock, Terminal } from "lucide-react";
+import { LogIn, UserPlus, Lock, AlertCircle, CheckCircle2 } from "lucide-react";
 import { SubHeaderBar } from "@/components/layout/sub-header-bar";
 import { Button } from "@/components/ui/button";
-import { loginUser } from "@/data/auth";
+import {
+  loginUser,
+  registerUser,
+  loginWithGitHub,
+  isSupabaseAuthConfigured,
+} from "@/data/auth";
 
 export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" | "register" }) {
   const router = useRouter();
@@ -14,19 +19,44 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const authReady = isSupabaseAuthConfigured();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    if (!email || !password) return;
 
     setLoading(true);
+    setError(null);
+    setNotice(null);
     try {
-      await loginUser(email);
-      router.push("/dashboard");
+      if (mode === "login") {
+        const user = await loginUser(email, password);
+        router.push(user.role === "admin" ? "/admin" : "/dashboard");
+      } else {
+        const res = await registerUser(email, password);
+        if (res.requiresEmailConfirmation) {
+          setNotice("Check your email inbox to confirm your account before signing in.");
+        } else {
+          router.push("/dashboard");
+        }
+      }
     } catch (err: any) {
-      console.warn("Login error:", err);
+      setError(err.message || "Authentication failed.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGitHub = async () => {
+    setError(null);
+    setNotice(null);
+    try {
+      await loginWithGitHub();
+    } catch (err: any) {
+      setError(err.message || "GitHub sign-in unavailable.");
     }
   };
 
@@ -37,26 +67,26 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
       />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-space-lg md:px-margin-lg py-space-xl">
-        {/* Header */}
         <div className="mb-space-xl border-b border-outline-variant pb-space-lg">
           <h1 className="text-headline-lg font-bold text-on-surface tracking-tight">
             {mode === "login" ? "Sign in to your account" : "Create your account"}
           </h1>
           <p className="text-body-md text-on-surface-variant mt-1.5 max-w-xl leading-relaxed">
-            Manage your past snippets, create private pastes, and generate API tokens for automated workflows.
+            Manage your saved snippets and access moderation tools when authorized. Anonymous paste creation works without an account.
           </p>
         </div>
 
-        {/* 2-Column Utilitarian Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-          {/* Primary Column: Auth Card (7 cols) */}
           <section className="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
-            {/* Segmented Tab Header */}
             <div className="flex border-b border-outline-variant bg-surface-container-low">
               <button
                 type="button"
-                onClick={() => setMode("login")}
-                className={`flex-1 py-space-md px-space-lg text-center font-medium text-label-md flex items-center justify-center gap-2 transition-all ${
+                onClick={() => {
+                  setMode("login");
+                  setError(null);
+                  setNotice(null);
+                }}
+                className={`flex-1 min-h-[48px] py-space-md px-space-lg text-center font-medium text-label-md flex items-center justify-center gap-2 transition-all ${
                   mode === "login"
                     ? "border-b-2 border-primary bg-surface-container-lowest text-primary font-semibold"
                     : "text-on-surface-variant hover:text-on-surface"
@@ -67,8 +97,12 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
               </button>
               <button
                 type="button"
-                onClick={() => setMode("register")}
-                className={`flex-1 py-space-md px-space-lg text-center font-medium text-label-md flex items-center justify-center gap-2 transition-all ${
+                onClick={() => {
+                  setMode("register");
+                  setError(null);
+                  setNotice(null);
+                }}
+                className={`flex-1 min-h-[48px] py-space-md px-space-lg text-center font-medium text-label-md flex items-center justify-center gap-2 transition-all ${
                   mode === "register"
                     ? "border-b-2 border-primary bg-surface-container-lowest text-primary font-semibold"
                     : "text-on-surface-variant hover:text-on-surface"
@@ -79,20 +113,42 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
               </button>
             </div>
 
-            <div className="p-space-xl">
-              {/* GitHub OAuth Button */}
+            <div className="p-6 sm:p-space-xl">
+              {!authReady && (
+                <div role="status" className="mb-4 p-3 rounded border border-outline-variant bg-surface-container-low text-xs text-on-surface-variant">
+                  Configure <code className="font-mono text-on-surface">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+                  <code className="font-mono text-on-surface">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enable account sign-in and admin access.
+                </div>
+              )}
+
+              {error && (
+                <div
+                  role="alert"
+                  className="mb-4 p-3 rounded border border-error/40 bg-error-container/30 text-sm text-on-error-container flex items-start gap-2"
+                >
+                  <AlertCircle className="w-4 h-4 text-error shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {notice && (
+                <div
+                  role="status"
+                  className="mb-4 p-3 rounded border border-primary/40 bg-primary/10 text-sm text-on-surface flex items-start gap-2"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <span>{notice}</span>
+                </div>
+              )}
+
               <button
                 type="button"
-                onClick={() => {
-                  setEmail("alex@ipasteit.bond");
-                  loginUser("alex@ipasteit.bond")
-                    .then(() => router.push("/dashboard"))
-                    .catch(() => {});
-                }}
-                className="w-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest px-space-md py-2.5 rounded text-label-md flex items-center justify-between transition-colors border border-outline-variant active:scale-[0.99] mb-4"
+                onClick={handleGitHub}
+                disabled={!authReady || loading}
+                className="w-full min-h-[44px] bg-surface-container-high text-on-surface hover:bg-surface-container-highest disabled:opacity-50 px-space-md py-2.5 rounded text-label-md flex items-center justify-between transition-colors border border-outline-variant mb-4"
               >
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                     <path
                       clipRule="evenodd"
                       fillRule="evenodd"
@@ -101,9 +157,7 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
                   </svg>
                   <span>Continue with GitHub</span>
                 </div>
-                <span className="font-mono text-code-sm bg-white/10 px-1.5 py-0.5 rounded text-gray-300 text-[10px]">
-                  OAUTH_GTH
-                </span>
+                <span className="font-mono text-[10px] text-on-surface-variant">OAuth</span>
               </button>
 
               <div className="relative my-4 text-center">
@@ -111,15 +165,14 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
                   <div className="w-full border-t border-outline-variant" />
                 </div>
                 <span className="relative bg-surface-container-lowest px-2 font-mono text-[11px] text-outline uppercase">
-                  or email passphrase
+                  or email & password
                 </span>
               </div>
 
-              {/* Form */}
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label htmlFor="developer-email" className="block text-label-md font-medium text-on-surface mb-1">
-                    Developer Email
+                    Email Address
                   </label>
                   <input
                     id="developer-email"
@@ -130,19 +183,19 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="alex@ipasteit.bond"
-                    className="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded text-body-md text-on-surface focus:outline-none focus:border-primary"
+                    placeholder="you@domain.com"
+                    className="w-full min-h-[44px] px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded text-base md:text-body-md text-on-surface focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label htmlFor="developer-password" className="text-label-md font-medium text-on-surface">Password</label>
-                    {mode === "login" && (
-                      <Link href="/forgot-password" className="text-primary font-mono text-[11px] hover:underline">
-                        Forgot key?
-                      </Link>
-                    )}
+                    <label htmlFor="developer-password" className="text-label-md font-medium text-on-surface">
+                      Password
+                    </label>
+                    <Link href="/contact" className="text-primary font-mono text-[11px] hover:underline">
+                      Need help?
+                    </Link>
                   </div>
                   <input
                     id="developer-password"
@@ -150,21 +203,31 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
                     type="password"
                     autoComplete={mode === "login" ? "current-password" : "new-password"}
                     required
+                    minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded text-body-md text-on-surface focus:outline-none focus:border-primary"
+                    className="w-full min-h-[44px] px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded text-base md:text-body-md text-on-surface focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
                   />
                 </div>
 
-                <Button variant="primary" size="lg" type="submit" disabled={loading} className="w-full font-semibold">
-                  {loading ? "Authenticating..." : mode === "login" ? "Sign In" : "Create Developer Account"}
+                <Button
+                  variant="primary"
+                  size="lg"
+                  type="submit"
+                  disabled={!authReady || loading}
+                  className="w-full font-semibold"
+                >
+                  {loading
+                    ? "Authenticating..."
+                    : mode === "login"
+                    ? "Sign In"
+                    : "Create Account"}
                 </Button>
               </form>
             </div>
           </section>
 
-          {/* Security Architecture Right Card (5 cols) */}
           <aside className="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded p-space-lg space-y-4">
             <div className="flex items-center gap-2 border-b border-outline-variant pb-3">
               <Lock className="w-4 h-4 text-primary" />
@@ -172,13 +235,13 @@ export function LoginScreen({ initialMode = "login" }: { initialMode?: "login" |
             </div>
             <div className="space-y-3 text-body-sm text-on-surface-variant leading-relaxed">
               <p>
-                <strong>Zero-Knowledge Vaults:</strong> All private snippets are protected by client-side encrypted credentials.
+                <strong>Client-Side Encryption:</strong> Passphrase-protected pastes derive keys locally via PBKDF2-SHA256 + AES-256-GCM before upload.
               </p>
               <p>
-                <strong>No Session Hijacking:</strong> Strict HttpOnly, SameSite strict cookies, and automated IP anomaly invalidation.
+                <strong>Role-Verified Admin Access:</strong> Moderation routes require server-verified Supabase JWT sessions with the <code className="font-mono text-on-surface">admin</code> role.
               </p>
               <p>
-                <strong>Automated API Tokens:</strong> Mint and revoke granular bearer tokens for CLI tooling and deployment webhooks.
+                <strong>Zero Compulsory Login:</strong> Public, unlisted, encrypted, and burn-after-reading pastes work anonymously from the homepage or <code className="font-mono text-on-surface">/api/pastes</code>.
               </p>
             </div>
           </aside>

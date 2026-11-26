@@ -1,51 +1,78 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Archive, Key, FileText, Search, ExternalLink, Trash2 } from "lucide-react";
+import { Plus, Download, Key, FileText, Search, Shield } from "lucide-react";
 import { SubHeaderBar } from "@/components/layout/sub-header-bar";
 import { MetricCard } from "@/components/dashboard/metric-card";
 import { Button } from "@/components/ui/button";
-import { getDashboardStats, getUserPastes, DashboardStats } from "@/data/dashboard";
+import { fetchDashboardClient, DashboardStats } from "@/data/dashboard";
 import { deletePaste } from "@/data/pastes";
-import { Paste } from "@/data/types";
-import { formatDateRel, formatBytes } from "@/lib/utils";
-import { getCurrentUser } from "@/data/auth";
+import { Paste, UserProfile } from "@/data/types";
+import { formatDateRel } from "@/lib/utils";
+import { getCurrentUser, getAccessToken } from "@/data/auth";
 
 export function DashboardOverviewScreen() {
   const router = useRouter();
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [stats, setStats] = useState<DashboardStats>({
     totalPastes: 0,
     totalViews: 0,
     encryptedPastes: 0,
-    monthlyQuotaUsed: 0,
-    monthlyQuotaTotal: 100000,
+    burnPastes: 0,
   });
   const [pastes, setPastes] = useState<Paste[]>([]);
   const [search, setSearch] = useState("");
+  const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const loadData = async () => {
-    const s = await getDashboardStats();
-    setStats(s);
-    const p = await getUserPastes();
-    setPastes(p);
-  };
+  const loadData = useCallback(async () => {
+    const token = await getAccessToken();
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+    try {
+      const data = await fetchDashboardClient(token);
+      setStats(data.stats);
+      setPastes(data.pastes);
+    } catch (err: any) {
+      setError(err.message || "Failed to load dashboard data.");
+    }
+  }, [router]);
 
   useEffect(() => {
     getCurrentUser().then((u) => {
       if (!u) {
         router.push("/login");
       } else {
+        setUser(u);
         loadData();
       }
     });
-  }, []);
+  }, [loadData, router]);
 
   const handleDelete = async (slug: string) => {
-    if (!confirm(`Are you sure you want to permanently delete /p/${slug}?`)) return;
-    await deletePaste(slug, undefined, "usr-001");
+    const token = await getAccessToken();
+    if (!token) return;
+    const ok = await deletePaste(slug, undefined, user?.id, token);
+    if (!ok) {
+      setError("Failed to delete paste.");
+      return;
+    }
+    setConfirmDeleteSlug(null);
     await loadData();
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(pastes, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ipasteit-pastes.json";
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const filtered = pastes.filter(
@@ -60,84 +87,82 @@ export function DashboardOverviewScreen() {
       <SubHeaderBar
         breadcrumbs={[
           { label: "user", href: "/dashboard" },
-          { label: "alexdev", href: "/dashboard" },
+          { label: user?.displayName || "account", href: "/dashboard" },
           { label: "dashboard" },
         ]}
-        tag="Personal Account"
+        tag="Account"
         tagVariant="default"
       />
 
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-space-lg md:px-margin-lg py-space-lg space-y-space-lg">
-        {/* Fast Actions Bar */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-outline-variant pb-space-md">
           <div>
             <h1 className="text-headline-md font-bold text-on-surface">Developer Dashboard</h1>
             <p className="text-body-sm text-on-surface-variant">
-              Manage your saved snippets, view traffic analytics, and manage API keys.
+              Manage your saved snippets and default editor preferences.
             </p>
           </div>
-          <div className="flex items-center space-x-2">
-            <Link href="/">
-              <Button variant="primary" size="md" className="flex items-center space-x-1.5">
-                <Plus className="w-4 h-4" />
-                <span>New Paste</span>
-              </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center gap-1.5 rounded font-sans font-medium min-h-[42px] sm:min-h-[34px] px-4 py-2 text-sm bg-primary text-on-primary hover:bg-primary-container transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              <span>New Paste</span>
             </Link>
-            <Button variant="secondary" size="md" className="flex items-center space-x-1">
-              <Archive className="w-4 h-4" />
-              <span className="hidden sm:inline">Export All</span>
-              <span className="font-mono text-[10px] text-outline">.zip</span>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleExportJson}
+              disabled={pastes.length === 0}
+              className="flex items-center gap-1.5"
+            >
+              <Download className="w-4 h-4" />
+              <span>Export JSON</span>
             </Button>
-            <Link href="/dashboard/settings">
-              <Button variant="secondary" size="md" className="flex items-center space-x-1">
-                <Key className="w-4 h-4" />
-                <span className="hidden sm:inline">Settings & Keys</span>
-              </Button>
+            <Link
+              href="/dashboard/settings"
+              className="inline-flex items-center justify-center gap-1.5 rounded font-sans font-medium min-h-[42px] sm:min-h-[34px] px-4 py-2 text-sm bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors"
+            >
+              <Key className="w-4 h-4" />
+              <span>Settings</span>
             </Link>
+            {user?.role === "admin" && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center justify-center gap-1.5 rounded font-sans font-medium min-h-[42px] sm:min-h-[34px] px-4 py-2 text-sm bg-surface-container-low text-primary border border-outline-variant hover:bg-surface-container transition-colors"
+              >
+                <Shield className="w-4 h-4" />
+                <span>Admin</span>
+              </Link>
+            )}
           </div>
         </div>
 
-        {/* 4 Metric Cards */}
+        {error && (
+          <div role="alert" className="p-3 rounded border border-error/40 bg-error-container/30 text-sm text-on-error-container">
+            {error}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
-          <MetricCard
-            label="Total Pastes"
-            value={stats.totalPastes}
-            subtextHighlight="+5 this month"
-            footerLeft="Active in account"
-          />
-          <MetricCard
-            label="Total Views"
-            value={`${(stats.totalViews / 1000).toFixed(1)}K`}
-            subtextHighlight="↑ 3.2K this week"
-            progressBarPct={64}
-            footerLeft="Past 30 days"
-          />
-          <MetricCard
-            label="Encrypted Pastes"
-            value={stats.encryptedPastes}
-            badge="Protected"
-            subtext="Client-side passphrase protected"
-          />
-          <MetricCard
-            label="API Monthly Quota"
-            value={`${stats.monthlyQuotaUsed.toLocaleString()} / 100K`}
-            progressBarPct={(stats.monthlyQuotaUsed / stats.monthlyQuotaTotal) * 100}
-            footerLeft="Resets in 11 days"
-          />
+          <MetricCard label="Total Pastes" value={stats.totalPastes} footerLeft="Owned by account" />
+          <MetricCard label="Total Views" value={stats.totalViews} footerLeft="Across active snippets" />
+          <MetricCard label="Encrypted Pastes" value={stats.encryptedPastes} footerLeft="Passphrase protected" />
+          <MetricCard label="Burn-on-Read" value={stats.burnPastes} footerLeft="Single-view snippets" />
         </div>
 
-        {/* My Pastes Table */}
         <section className="border border-outline-variant rounded bg-surface-container-lowest overflow-hidden">
           <div className="p-space-md bg-surface-container-low border-b border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-headline-sm font-semibold text-on-surface">My Pastes</h2>
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-outline" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
               <input
                 type="text"
                 placeholder="Search my pastes..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-surface-container-lowest border border-outline-variant pl-8 pr-3 py-1 text-body-sm text-on-surface focus:outline-none focus:border-primary rounded"
+                className="w-full min-h-[40px] sm:min-h-[34px] bg-surface-container-lowest border border-outline-variant pl-8 pr-3 py-1 text-base sm:text-body-sm text-on-surface focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40 rounded"
               />
             </div>
           </div>
@@ -158,29 +183,46 @@ export function DashboardOverviewScreen() {
                 {filtered.map((p) => (
                   <tr key={p.slug} className="hover:bg-surface-container-low transition-colors">
                     <td className="py-2.5 px-space-md font-medium text-on-surface flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-outline" />
-                      <Link href={`/p/${p.slug}`} className="hover:text-primary hover:underline">
+                      <FileText className="w-3.5 h-3.5 text-outline shrink-0" />
+                      <Link href={`/p/${p.slug}`} className="hover:text-primary hover:underline truncate max-w-[200px]">
                         {p.title || `untitled.${p.syntax}`}
                       </Link>
                     </td>
                     <td className="py-2.5 px-space-md uppercase text-on-surface-variant">{p.syntax}</td>
                     <td className="py-2.5 px-space-md capitalize text-secondary">{p.visibility}</td>
-                    <td className="py-2.5 px-space-md text-on-surface-variant">{p.view_count}</td>
+                    <td className="py-2.5 px-space-md text-on-surface-variant tabular-nums">{p.view_count}</td>
                     <td className="py-2.5 px-space-md text-outline">{formatDateRel(p.created_at)}</td>
                     <td className="py-2.5 px-space-md text-right space-x-2">
                       <Link href={`/p/${p.slug}`} target="_blank" className="text-primary hover:underline">
                         Open
                       </Link>
-                      <button
-                        onClick={() => handleDelete(p.slug)}
-                        className="text-error hover:underline"
-                        title="Delete Paste"
-                      >
-                        Delete
-                      </button>
+                      {confirmDeleteSlug === p.slug ? (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(p.slug)}
+                          className="text-error font-semibold hover:underline"
+                        >
+                          Confirm
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteSlug(p.slug)}
+                          className="text-error hover:underline"
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="text-center py-8 text-outline font-sans">
+                      No saved pastes in this account yet.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

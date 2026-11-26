@@ -25,11 +25,12 @@ export function BrandSchema() {
         },
         "image": "https://ipasteit.bond/icon-512.png",
         "description":
-          "Utilitarian developer text and code sharing platform with ephemeral burn-after-reading, client-side encryption, and instant terminal curl piping.",
-        "sameAs": [
-          "https://github.com/ipasteit-bond",
-          "https://twitter.com/ipasteit_bond"
-        ]
+          "Ad-free developer text and code sharing platform with client-side AES-256-GCM encryption, burn-after-reading links, secret scrubbing, and terminal curl piping.",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "support@ipasteit.bond"
+        }
       },
       {
         "@type": "WebSite",
@@ -65,11 +66,12 @@ export function BrandSchema() {
           "priceCurrency": "USD"
         },
         "featureList": [
-          "Anonymous paste creation with cryptographic management tokens",
-          "Burn after reading with atomic single-read destruction",
-          "Client-side zero-knowledge AES-GCM-256 encryption",
+          "Anonymous paste creation with edit/delete management tokens",
+          "Burn after reading with atomic single-read consumption",
+          "Client-side zero-knowledge AES-256-GCM encryption (PBKDF2-SHA256)",
+          "One-click API key and secret scrubbing for error logs",
           "Native curl and terminal HTTP API streaming endpoints",
-          "CodeMirror 6 multi-language syntax highlighting"
+          "Syntax highlighting across 21 programming languages"
         ]
       }
     ],

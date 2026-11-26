@@ -11,6 +11,10 @@ export interface RecentPastesTableProps {
 }
 
 export function RecentPastesTable({ pastes }: RecentPastesTableProps) {
+  if (pastes.length === 0) {
+    return null;
+  }
+
   return (
     <section className="mt-space-lg border border-outline-variant rounded bg-surface-container-lowest overflow-hidden">
       <div className="p-space-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
@@ -66,7 +70,7 @@ export function RecentPastesTable({ pastes }: RecentPastesTableProps) {
           </thead>
           <tbody className="divide-y divide-outline-variant">
             {pastes.map((p) => (
-              <tr key={p.slug} className="hover:bg-surface-container-low transition-colors stagger-row">
+              <tr key={p.slug} className="hover:bg-surface-container-low transition-colors">
                 <td className="py-2.5 px-space-md font-medium text-on-surface flex items-center gap-1.5 font-sans">
                   <FileText className="w-3.5 h-3.5 text-outline shrink-0" />
                   <Link href={`/p/${p.slug}`} rel="ugc nofollow" className="hover:text-primary hover:underline truncate max-w-[200px] md:max-w-none inline-block">

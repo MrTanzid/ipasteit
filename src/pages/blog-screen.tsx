@@ -150,7 +150,7 @@ export function BlogScreen() {
             <div className="border border-outline-variant bg-surface-container-lowest p-4 sm:p-space-md rounded-lg space-y-3 shadow-sm">
               <h2 className="text-sm sm:text-headline-sm font-semibold text-on-surface">Core Infrastructure Topics</h2>
               <div className="flex flex-wrap gap-1.5 font-mono text-[10px] sm:text-[11px]">
-                {["Zero-Knowledge", "Argon2id", "AES-256-GCM", "Curl Pipes", "Edge CDN", "Atomic SQL"].map((t) => (
+                {["Zero-Knowledge", "PBKDF2-SHA256", "AES-256-GCM", "Curl Pipes", "Secret Scrubber", "Atomic Burn"].map((t) => (
                   <span key={t} className="px-2 py-1 bg-surface-container-low border border-outline-variant rounded">
                     #{t}
                   </span>

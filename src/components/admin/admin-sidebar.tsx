@@ -1,111 +1,94 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  FileSearch,
-  Users,
-  Gavel,
-  Activity,
-  Receipt,
-  Sliders,
-  Shield,
-} from "lucide-react";
+import { Gavel, FileSearch, Receipt } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function AdminSidebar() {
-  const pathname = usePathname();
-  const currentPath = pathname || "/";
+export type AdminView = "queue" | "pastes" | "audit";
 
-  const links = [
+export interface AdminSidebarProps {
+  activeView: AdminView;
+  onSelectView: (view: AdminView) => void;
+  pendingCount: number;
+  activePastesCount: number;
+}
+
+export function AdminSidebar({
+  activeView,
+  onSelectView,
+  pendingCount,
+  activePastesCount,
+}: AdminSidebarProps) {
+  const items: Array<{
+    id: AdminView;
+    label: string;
+    icon: React.ReactNode;
+    count?: number;
+    highlightError?: boolean;
+  }> = [
     {
-      href: "/admin",
-      label: "Overview",
-      icon: <LayoutDashboard className="w-4 h-4 text-primary" />,
-      tag: "LIVE",
-      exact: true,
-    },
-    {
-      href: "/admin/pastes",
-      label: "Pastes Moderation",
-      icon: <FileSearch className="w-4 h-4 text-secondary" />,
-      tag: "3 flagged",
-    },
-    {
-      href: "/admin/users",
-      label: "Users & Accounts",
-      icon: <Users className="w-4 h-4 text-secondary" />,
-      tag: "48.2k",
-    },
-    {
-      href: "/admin/reports",
+      id: "queue",
       label: "Abuse Reports",
-      icon: <Gavel className="w-4 h-4 text-error" />,
-      tag: "2 pending",
-      tagError: true,
+      icon: <Gavel className="w-4 h-4 text-error shrink-0" />,
+      count: pendingCount,
+      highlightError: pendingCount > 0,
     },
     {
-      href: "/admin/audit-logs",
+      id: "pastes",
+      label: "Active Pastes",
+      icon: <FileSearch className="w-4 h-4 text-primary shrink-0" />,
+      count: activePastesCount,
+    },
+    {
+      id: "audit",
       label: "Audit Log",
-      icon: <Receipt className="w-4 h-4 text-secondary" />,
+      icon: <Receipt className="w-4 h-4 text-secondary shrink-0" />,
     },
   ];
 
   return (
     <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-outline-variant bg-surface-container-lowest flex-shrink-0">
-      <div className="p-space-md border-b border-outline-variant flex items-center justify-between">
+      <div className="p-space-md border-b border-outline-variant">
         <span className="text-[12px] font-sans text-on-surface-variant font-medium">
-          Admin Portal
+          Moderation Console
         </span>
       </div>
 
-      <nav className="p-space-xs flex flex-col gap-0.5">
-        {links.map((link) => {
-          const isActive = link.exact ? currentPath === link.href : currentPath.startsWith(link.href);
+      <nav aria-label="Admin sections" className="p-space-xs flex flex-col gap-1">
+        {items.map((item) => {
+          const isActive = activeView === item.id;
           return (
-            <Link
-              key={link.href}
-              href={link.href}
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectView(item.id)}
               className={cn(
-                "flex items-center justify-between px-space-md py-space-sm text-label-md transition-colors",
+                "w-full min-h-[44px] flex items-center justify-between px-space-md py-space-sm text-label-md rounded-sm transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 isActive
                   ? "bg-surface-container-low text-primary font-semibold border-l-2 border-primary"
                   : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low"
               )}
             >
-              <div className="flex items-center gap-space-sm">
-                {link.icon}
-                <span>{link.label}</span>
-              </div>
-              {link.tag && (
+              <span className="flex items-center gap-space-sm">
+                {item.icon}
+                <span>{item.label}</span>
+              </span>
+              {typeof item.count === "number" && (
                 <span
                   className={cn(
-                    "font-mono text-[10px] px-1.5 py-0.2 rounded border",
-                    link.tagError
+                    "font-mono text-[11px] px-1.5 py-0.5 rounded border tabular-nums",
+                    item.highlightError
                       ? "bg-error-container text-on-error-container border-error/20 font-semibold"
                       : "bg-secondary-container text-on-secondary-container border-outline-variant"
                   )}
                 >
-                  {link.tag}
+                  {item.count}
                 </span>
               )}
-            </Link>
+            </button>
           );
         })}
       </nav>
-
-      {/* Cluster Shield bottom status */}
-      <div className="m-space-md p-space-sm border border-outline-variant bg-surface-container-low rounded">
-        <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-secondary mb-1">
-          <Shield className="w-3.5 h-3.5 text-primary" />
-          <span>CLUSTER SHIELD</span>
-        </div>
-        <p className="font-mono text-[11px] text-on-surface-variant leading-tight">
-          BLAKE3 hash-audit chain verified up to block #4,921,802.
-        </p>
-      </div>
     </aside>
   );
 }

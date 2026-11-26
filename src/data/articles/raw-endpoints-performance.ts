@@ -15,13 +15,29 @@ export const RAW_ENDPOINTS_PERFORMANCE_ARTICLE: BlogArticle = {
     "high throughput paste architecture",
   ],
   author: {
-    name: "Jordan Vance",
-    handle: "@jvance",
-    role: "Infrastructure Lead",
+    name: "IPasteIt Infrastructure",
+    handle: "@ipasteit",
+    role: "CLI & Edge Team",
   },
-  publishedAt: "November 14, 2026",
+  publishedAt: "November 18, 2026",
+  updatedAt: "November 26, 2026",
+  isoDate: "2026-11-18T09:00:00Z",
   readingTime: "11 min read",
   featured: false,
+  keyTakeaways: [
+    {
+      title: "Zero HTML Overhead",
+      detail: "GET /raw/{slug} skips React hydration and returns strict UTF-8 text/plain with nosniff headers.",
+    },
+    {
+      title: "Burn-Safe Caching",
+      detail: "Burn-after-reading and unlisted/private raw routes enforce private, no-store headers to prevent CDN leaks.",
+    },
+    {
+      title: "Terminal Ready",
+      detail: "Clean HTTP status codes (200, 401, 404) integrate reliably with CI scripts, curl, and wget.",
+    },
+  ],
   faqs: [
     {
       question: "Why do automated deployment scripts require dedicated raw endpoints?",

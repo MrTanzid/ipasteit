@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createPaste } from "@/data/pastes";
 import { checkRateLimit } from "@/data/rate-limit";
+import { getAuthenticatedUser } from "@/lib/server-auth";
 
 const CreatePasteSchema = z.object({
   title: z.string().max(100).optional(),
@@ -9,7 +10,8 @@ const CreatePasteSchema = z.object({
   syntax: z.string().max(50).default("plaintext"),
   visibility: z.enum(["public", "unlisted", "private"]).default("unlisted"),
   expiration: z.enum(["never", "10m", "1h", "1d", "7d", "30d"]).default("1d"),
-  password: z.string().min(6).max(128).optional().or(z.literal("")),
+  password: z.string().min(6).max(256).optional().or(z.literal("")),
+  isClientEncrypted: z.boolean().optional(),
   burnAfterReading: z.boolean().default(false),
   allowDuplicate: z.boolean().default(true),
 });
@@ -59,7 +61,8 @@ export async function POST(req: NextRequest) {
     }
 
     const parsed = CreatePasteSchema.parse(payload);
-    const result = await createPaste(parsed);
+    const authUser = await getAuthenticatedUser(req);
+    const result = await createPaste(parsed, authUser?.id || null);
 
     // If terminal / curl or text/plain requested, return direct shareable URL
     if (isTerminalClient || isRawInput || req.headers.get("accept")?.includes("text/plain")) {

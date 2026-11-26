@@ -42,7 +42,7 @@ export default function DmcaPage() {
           body: `Direct all formal DMCA takedown notices to:
 DMCA Agent: IPasteIt Copyright Operations
 Email: copyright@ipasteit.bond
-Address: IPasteIt Systems Inc. • 548 Market St, Suite 49201, San Francisco, CA 94104
+Web Intake: https://ipasteit.bond/report
 
 For urgent automated abuse reports involving active malware or credential dumps, use our 24/7 web reporting form at /report for accelerated edge review.`,
         },

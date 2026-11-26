@@ -20,7 +20,7 @@ const FAQS = [
   },
   {
     q: "How does client-side zero-knowledge encryption protect my code?",
-    a: "When you supply a password, your browser derives an encryption key using Argon2id/PBKDF2 and encrypts your snippet with AES-256-GCM entirely in local memory before network transmission. Our database only stores the encrypted ciphertext.",
+    a: "When you supply a password in the web editor, your browser derives a 256-bit encryption key and independent auth verifier using PBKDF2-SHA256 (310,000 iterations) and encrypts your snippet with AES-256-GCM in local memory before transmission. Our database only stores the encrypted IPASTE_E2EE_V1 ciphertext.",
   },
   {
     q: "How does the Burn-After-Reading feature work?",
@@ -138,7 +138,7 @@ export function PastebinAlternativeScreen() {
                   <td className="py-3 px-4 font-medium text-on-surface">Editor Technology</td>
                   <td className="py-3 px-4 text-on-surface-variant">Legacy textarea / Prism</td>
                   <td className="py-3 px-4 text-on-surface-variant">Basic Ace Editor</td>
-                  <td className="py-3 px-4 bg-primary/5 text-primary font-semibold flex items-center gap-1.5"><Check className="w-4 h-4 shrink-0" /> CodeMirror 6 (25+ Languages)</td>
+                  <td className="py-3 px-4 bg-primary/5 text-primary font-semibold flex items-center gap-1.5"><Check className="w-4 h-4 shrink-0" /> CodeMirror 6 (21+ Languages)</td>
                 </tr>
               </tbody>
             </table>
@@ -217,24 +217,24 @@ export function PastebinAlternativeScreen() {
             </p>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-3">
             {FAQS.map((faq, idx) => (
-              <div key={idx} className="border border-outline-variant rounded-lg bg-surface-container overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full p-4 text-left flex items-center justify-between text-sm font-semibold text-on-surface hover:text-primary transition-colors"
-                  aria-expanded={openFaq === idx}
-                >
+              <details
+                key={idx}
+                open={openFaq === idx || idx === 0}
+                onToggle={(e) => {
+                  if ((e.currentTarget as HTMLDetailsElement).open) setOpenFaq(idx);
+                }}
+                className="border border-outline-variant rounded-lg bg-surface-container overflow-hidden group"
+              >
+                <summary className="w-full p-4 text-left flex items-center justify-between text-sm font-semibold text-on-surface hover:text-primary transition-colors cursor-pointer list-none">
                   <span>{faq.q}</span>
-                  <ChevronRight className={`w-4 h-4 text-on-surface-variant transition-transform duration-200 shrink-0 ml-2 ${openFaq === idx ? "rotate-90 text-primary" : ""}`} />
-                </button>
-                {openFaq === idx && (
-                  <div className="px-4 pb-4 pt-1 text-xs text-on-surface-variant leading-relaxed border-t border-outline-variant/50">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
+                  <ChevronRight className="w-4 h-4 text-on-surface-variant transition-transform duration-200 shrink-0 ml-2 group-open:rotate-90 group-open:text-primary" />
+                </summary>
+                <div className="px-4 pb-4 pt-1 text-xs text-on-surface-variant leading-relaxed border-t border-outline-variant/50">
+                  {faq.a}
+                </div>
+              </details>
             ))}
           </div>
         </section>

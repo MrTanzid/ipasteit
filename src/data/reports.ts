@@ -1,4 +1,5 @@
 import { AbuseReportPayload } from "./types";
+import { getSupabase } from "@/lib/supabase";
 
 export interface AbuseReport {
   id: string;
@@ -10,26 +11,19 @@ export interface AbuseReport {
   createdAt: string;
 }
 
-const reportsStore: AbuseReport[] = [
-  {
-    id: "rep-001",
-    targetSlug: "m38q9a",
-    violationCategory: "phishing",
-    details: "Reverse-proxy authentication phishing page attempting to steal GitHub credentials.",
-    reporterEmail: "sec-ops@sentinel.io",
-    status: "pending",
-    createdAt: new Date(Date.now() - 12 * 60 * 1000).toISOString(),
-  },
-  {
-    id: "rep-002",
-    targetSlug: "k91p0z",
-    violationCategory: "malware",
-    details: "Obfuscated bash script downloading secondary C2 dropper executable.",
-    reporterEmail: "abuse@tier1ops.net",
-    status: "pending",
-    createdAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
-  },
-];
+const reportsStore: AbuseReport[] = [];
+
+function mapDbReport(row: Record<string, any>): AbuseReport {
+  return {
+    id: row.id,
+    targetSlug: row.target_slug,
+    violationCategory: row.reason,
+    details: row.details || undefined,
+    reporterEmail: row.reporter_email || undefined,
+    status: row.status,
+    createdAt: row.created_at,
+  };
+}
 
 export async function submitAbuseReport(payload: AbuseReportPayload): Promise<AbuseReport> {
   if (typeof window !== "undefined") {
@@ -43,6 +37,25 @@ export async function submitAbuseReport(payload: AbuseReportPayload): Promise<Ab
       throw new Error(err.error || `Failed to submit report: ${res.statusText}`);
     }
     return await res.json();
+  }
+
+  const supabase = getSupabase();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("paste_reports")
+      .insert({
+        target_slug: payload.targetSlug,
+        reason: payload.violationCategory,
+        details: payload.details || null,
+        reporter_email: payload.reporterEmail || null,
+        status: "pending",
+      })
+      .select("*")
+      .single();
+
+    if (!error && data) {
+      return mapDbReport(data);
+    }
   }
 
   const newReport: AbuseReport = {
@@ -59,29 +72,49 @@ export async function submitAbuseReport(payload: AbuseReportPayload): Promise<Ab
   return newReport;
 }
 
-export async function getAbuseReports(): Promise<AbuseReport[]> {
+export async function getAbuseReports(accessToken?: string): Promise<AbuseReport[]> {
   if (typeof window !== "undefined") {
     try {
-      const res = await fetch("/api/reports");
+      const headers: Record<string, string> = {};
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      const res = await fetch("/api/reports", { headers });
       if (res.ok) {
         return await res.json();
       }
+      return [];
     } catch {
-      // Fallback
+      return [];
     }
   }
+
+  const supabase = getSupabase();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("paste_reports")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      return data.map(mapDbReport);
+    }
+  }
+
   return [...reportsStore];
 }
 
 export async function updateReportStatus(
   reportId: string,
-  status: "pending" | "investigating" | "resolved" | "dismissed"
+  status: "pending" | "investigating" | "resolved" | "dismissed",
+  reviewedBy?: string,
+  accessToken?: string
 ): Promise<boolean> {
   if (typeof window !== "undefined") {
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
       const res = await fetch("/api/reports", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ reportId, status }),
       });
       return res.ok;
@@ -90,9 +123,22 @@ export async function updateReportStatus(
     }
   }
 
+  const supabase = getSupabase();
+  if (supabase) {
+    const { error } = await supabase
+      .from("paste_reports")
+      .update({
+        status,
+        reviewed_by: reviewedBy || null,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq("id", reportId);
+
+    if (!error) return true;
+  }
+
   const report = reportsStore.find((r) => r.id === reportId);
   if (!report) return false;
   report.status = status;
   return true;
 }
-

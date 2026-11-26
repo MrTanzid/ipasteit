@@ -1,37 +1,42 @@
 # IPasteIt (`ipasteit.bond`)
 
-A high-performance, secure, utilitarian text and code-sharing platform designed for developers. Features zero-friction anonymous paste creation, client-side encryption, ephemeral burn-after-reading, rate limiting, and an admin moderation console.
+A fast, ad-free, privacy-first text and code-sharing platform built for developers. Features zero-friction anonymous paste creation, browser-side AES-256-GCM encryption, atomic burn-after-reading links, secret scrubbing, and terminal `curl` piping.
 
 ## Features
-- **Instant Paste Creation**: CodeMirror 6 with 20+ languages, auto-indent, wrap, and line counters.
-- **Utilitarian Design**: Monolithic Terminal design system (JetBrains Mono + Inter, 1px hairline borders, WCAG AAA contrast).
-- **Ephemeral & Secure**: Atomic Burn-After-Reading, password protection, and time-based expiration.
-- **Anonymous Management**: Cryptographic management token allows creators to edit/delete their pastes without requiring an account.
-- **Developer-First**: Direct raw endpoints (`/raw/[slug]`) curl-compatible, download routes, and CLI support.
-- **Full Dashboard & Admin**: Real-time statistics, search, filter, edit, abuse moderation queue, and audit logs.
+- **Instant Paste Creation**: CodeMirror 6 with lazy-loaded language packs, line numbers, wrap toggle, and drag-and-drop file loading.
+- **Zero-Knowledge Encryption**: Passphrase-protected pastes derive keys locally in the browser using PBKDF2-SHA256 (310,000 iterations) + AES-256-GCM.
+- **Ephemeral & Secret Safe**: Atomic Burn-After-Reading RPC, timed expirations, and built-in pre-upload secret sanitizer.
+- **Anonymous Management**: Cryptographic management tokens (`pb_mgmt_...`) allow creators to edit or delete snippets without an account.
+- **Terminal-First API**: Pipe directly to `POST /api/pastes` via `curl` and fetch plaintext via `/raw/[slug]`.
+- **Authenticated Moderation**: Role-verified Supabase Auth access for `/dashboard` and `/admin` abuse moderation.
 
 ## Tech Stack
-- **Framework**: Next.js 15+ (App Router) with TypeScript
-- **Styling**: Tailwind CSS v3 with Monolithic Terminal design tokens
-- **Editor**: CodeMirror 6
-- **Database & Auth**: Supabase PostgreSQL + Supabase Auth
-- **Rate Limiting**: Upstash Redis (with graceful in-memory fallback)
+- **Framework**: Next.js 15 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS
+- **Editor**: CodeMirror 6 (lazy language loading)
+- **Database & Auth**: Supabase PostgreSQL + Supabase Auth (with in-memory dev fallback)
+- **Rate Limiting**: Upstash Redis (with in-memory fallback)
 
-## Getting Started
+## Production Deployment Setup
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env.local` and configure:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `ADMIN_EMAILS` (or set `role = 'admin'` in `public.profiles`)
+   - `CRON_SECRET` (for `/api/cron/cleanup`)
+3. Apply SQL migrations in `supabase/migrations/` (`001_initial_schema.sql` and `002_atomic_burn.sql`) to your Supabase project.
+4. Build and start:
+   ```bash
+   npm run build
+   npm start
+   ```
+
+## Verification
 ```bash
-# Install dependencies
-npm install
-
-# Copy environment variables
-cp .env.example .env.local
-
-# Run development server
-npm run dev
-
-# Build for production
+npm test
 npm run build
 ```
-
-## Support
-For technical inquiries, bug reports, and assistance: `support@ipasteit.bond`.
-

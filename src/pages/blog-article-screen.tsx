@@ -32,6 +32,9 @@ export function BlogArticleScreen({ article = BLOG_ARTICLES[0] }: BlogArticleScr
     }
   };
 
+  const hasInlineFaqHeading = /##\s+Frequently Asked Questions/i.test(article.content);
+  const visibleFaqs = !hasInlineFaqHeading && article.faqs && article.faqs.length > 0 ? article.faqs : [];
+
   return (
     <>
       <SubHeaderBar
@@ -48,8 +51,8 @@ export function BlogArticleScreen({ article = BLOG_ARTICLES[0] }: BlogArticleScr
         {/* Editorial Article Header */}
         <ArticleHeader article={article} />
 
-        {/* 30-Second Architectural TL;DR Summary */}
-        <KeyTakeaways category={article.category} />
+        {/* Article-Specific Key Takeaways */}
+        <KeyTakeaways category={article.category} takeaways={article.keyTakeaways} />
 
         {/* Mobile Collapsible Table of Contents (< lg) */}
         <div className="block lg:hidden">
@@ -62,6 +65,30 @@ export function BlogArticleScreen({ article = BLOG_ARTICLES[0] }: BlogArticleScr
           <article className="lg:col-span-8 space-y-8 min-w-0">
             {/* Rich Markdown Parser & Syntax Renderer */}
             <MarkdownContent content={article.content} />
+
+            {/* Visible Q&A Section for Schema Parity & AEO */}
+            {visibleFaqs.length > 0 && (
+              <section className="pt-6 border-t border-outline-variant space-y-4">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-on-surface tracking-tight">
+                  Frequently Asked Questions
+                </h2>
+                <div className="space-y-3">
+                  {visibleFaqs.map((faq, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 rounded-lg border border-outline-variant bg-surface-container-lowest space-y-1.5"
+                    >
+                      <h3 className="text-sm sm:text-base font-bold text-on-surface">
+                        {faq.question}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Reader Feedback & Helpful Bar */}
             <div className="p-4 rounded-lg border border-outline-variant bg-surface-container flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono">

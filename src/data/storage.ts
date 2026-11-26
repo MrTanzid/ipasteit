@@ -1,21 +1,9 @@
 import { Paste } from "./types";
 import { getSupabase } from "@/lib/supabase";
-import { DEFAULT_SEEDED_PASTES } from "./seed-data";
 
 // In-memory runtime store for server execution (serves as immediate database or fallback when Supabase keys are unset)
 class MemoryStore {
   private pastes: Map<string, Paste> = new Map();
-  private managementTokens: Map<string, string> = new Map(); // slug -> hash
-
-  constructor() {
-    this.seedDefaultPastes();
-  }
-
-  private seedDefaultPastes() {
-    for (const paste of DEFAULT_SEEDED_PASTES) {
-      this.pastes.set(paste.slug, paste);
-    }
-  }
 
   public get(slug: string): Paste | undefined {
     return this.pastes.get(slug);
@@ -138,6 +126,72 @@ export async function updatePasteRecord(slug: string, updates: Partial<Paste>): 
   }
 }
 
+export async function consumeBurnPasteRecord(slug: string): Promise<Paste | null> {
+  const supabase = getSupabase();
+  if (supabase) {
+    try {
+      const nowIso = new Date().toISOString();
+      const { data, error } = await supabase
+        .from("pastes")
+        .update({
+          status: "consumed",
+          consumed_at: nowIso,
+          updated_at: nowIso,
+        })
+        .eq("slug", slug)
+        .eq("status", "active")
+        .select("*")
+        .maybeSingle();
+
+      if (!error && data) {
+        memoryStore.delete(slug);
+        return {
+          id: data.id,
+          slug: data.slug,
+          user_id: data.user_id,
+          title: data.title,
+          content: data.content,
+          syntax: data.syntax,
+          visibility: data.visibility,
+          is_discoverable: data.is_discoverable,
+          password_hash: data.password_hash,
+          expires_at: data.expires_at,
+          burn_after_reading: data.burn_after_reading,
+          consumed_at: data.consumed_at,
+          allow_duplicate: data.allow_duplicate,
+          deletion_token_hash: data.deletion_token_hash,
+          view_count: Number(data.view_count || 0) + 1,
+          status: "consumed",
+          created_at: data.created_at,
+          updated_at: data.updated_at,
+          author_name: data.user_id ? "Registered Dev" : "Anonymous",
+        };
+      }
+      if (!error && !data) {
+        return null;
+      }
+    } catch {
+      // Fallback to memory store
+    }
+  }
+
+  const existing = memoryStore.get(slug);
+  if (!existing || existing.status !== "active") return null;
+  if (existing.expires_at && new Date(existing.expires_at).getTime() < Date.now()) {
+    existing.status = "expired";
+    return null;
+  }
+
+  const snapshot: Paste = { ...existing };
+  existing.status = "consumed";
+  existing.consumed_at = new Date().toISOString();
+  existing.view_count += 1;
+  snapshot.status = "consumed";
+  snapshot.consumed_at = existing.consumed_at;
+  snapshot.view_count = existing.view_count;
+  return snapshot;
+}
+
 export async function deletePasteRecord(slug: string): Promise<boolean> {
   memoryStore.delete(slug);
   const supabase = getSupabase();
@@ -161,7 +215,7 @@ export async function getAllPastesRecord(): Promise<Paste[]> {
         .neq("status", "deleted")
         .order("created_at", { ascending: false });
 
-      if (!error && data && data.length > 0) {
+      if (!error && data) {
         return data.map((d) => ({
           id: d.id,
           slug: d.slug,

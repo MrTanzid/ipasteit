@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, Code, Check, Copy } from "lucide-react";
 import { Button } from "../ui/button";
+import { ModalDialog } from "../ui/modal-dialog";
 import { copyToClipboard } from "@/lib/utils";
 
 export interface EmbedModalProps {
@@ -43,24 +44,16 @@ export function EmbedModal({ slug, isOpen, onClose }: EmbedModalProps) {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-surface-container-lowest border border-outline-variant rounded p-6 max-w-lg w-full space-y-4 animate-popover"
-      >
+    <ModalDialog isOpen={isOpen} onClose={onClose} ariaLabel="Embed Snippet" maxWidthClass="max-w-lg">
+      <div className="space-y-4">
         <div className="flex items-center justify-between border-b border-outline-variant pb-3">
           <div className="flex items-center gap-2">
             <Code className="w-5 h-5 text-primary" />
-            <h3 className="text-headline-sm font-semibold text-on-surface">Embed Snippet</h3>
+            <h2 className="text-headline-sm font-semibold text-on-surface">Embed Snippet</h2>
           </div>
-          <button onClick={onClose} className="text-on-surface-variant hover:text-on-surface p-1">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close embed dialog">
             <X className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
 
         {/* Iframe Option */}
@@ -115,7 +108,7 @@ export function EmbedModal({ slug, isOpen, onClose }: EmbedModalProps) {
           Close
         </Button>
       </div>
-    </div>
+    </ModalDialog>
   );
 }
 

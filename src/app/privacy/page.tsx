@@ -33,7 +33,7 @@ For password-protected pastes, cryptographic key derivation occurs entirely clie
         {
           heading: "2. Information We Process",
           body: `• Anonymous Pastes: Content payloads, syntax tags, expiration timestamps, and one-way cryptographic SHA-256 hashes of private management tokens.
-• Registered Accounts: Valid email address, securely salted password hashes (Argon2id), and authentication session tokens.
+• Registered Accounts: Valid email address, salted password hashes managed via Supabase Auth, and authentication session tokens.
 • Ephemeral Diagnostic Logs: Truncated IP addresses (masked at the edge) and user-agent headers retained in rolling memory buffers for a maximum of 24 hours strictly to combat automated DDoS attacks and API brute-force abuse.`,
         },
         {
@@ -41,11 +41,10 @@ For password-protected pastes, cryptographic key derivation occurs entirely clie
           body: `When a paste reaches its configured expiration lifetime or single-use Burn-After-Reading threshold, the payload bytes are hard-purged from primary relational storage. We do not retain shadow backups, historical snapshots, or ghost revisions of expired payloads. Database cleanup cron routines execute at continuous sub-minute intervals.`,
         },
         {
-          heading: "4. Third-Party Advertising & Cookie Disclosures (Google AdSense)",
-          body: `• Advertising Support: To sustain infrastructure, high-throughput edge bandwidth, and complimentary access for developers, IPasteIt may display non-intrusive advertisements served by Google AdSense and qualified third-party vendors.
-• Third-Party Vendor Cookies: Google, as a third-party vendor, uses cookies (including the DoubleClick DART cookie) to serve advertisements on ipasteit.bond. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to this platform and/or other sites across the Internet.
-• User Opt-Out Controls: Users may opt out of personalized advertising by visiting Google Ads Settings at https://adssettings.google.com. Alternatively, you may opt out of a third-party vendor's use of cookies for personalized advertising by visiting the Network Advertising Initiative or AboutAds at https://www.aboutads.info.
-• Zero Private Data Brokerage: We strictly do not sell, rent, monetize, or broker private paste contents, passphrases, or management tokens to advertisers or data brokers.`,
+          heading: "4. Zero Third-Party Advertising & Analytics Policy",
+          body: `• 100% Ad-Free Utility: IPasteIt does not display third-party banner ads, video ads, or Google AdSense trackers. We do not set DoubleClick or ad-targeting cookies.
+• Minimal Essential Storage: We use strictly necessary session/local storage for editor preferences (theme, syntax wrap) and ephemeral management tokens stored exclusively in your browser's sessionStorage.
+• Zero Private Data Brokerage: We strictly do not sell, rent, monetize, or broker paste contents, passphrases, or management tokens to advertisers or data brokers.`,
         },
         {
           heading: "5. GDPR & CCPA Statutory Rights",

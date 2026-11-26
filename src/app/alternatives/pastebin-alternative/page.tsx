@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { PastebinAlternativeScreen } from "@/pages/pastebin-alternative-screen";
 
 export const metadata: Metadata = {
-  title: "Best Pastebin Alternative in 2026 — Ad-Free, Encrypted & Fast",
+  title: {
+    absolute: "Best Pastebin Alternative (2026) — Ad-Free & Encrypted | IPasteIt",
+  },
   description:
-    "Looking for a modern Pastebin alternative? IPasteIt (ipasteit.bond) is 100% ad-free, featuring client-side AES-256 encryption, atomic burn-after-reading, and instant terminal curl streaming.",
+    "Looking for a modern Pastebin alternative? IPasteIt (ipasteit.bond) is 100% ad-free, featuring client-side AES-256-GCM encryption, atomic burn-after-reading, and terminal curl streaming.",
   alternates: {
     canonical: "https://ipasteit.bond/alternatives/pastebin-alternative",
   },

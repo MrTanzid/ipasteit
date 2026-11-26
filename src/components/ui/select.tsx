@@ -11,9 +11,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       <select
         ref={ref}
         className={cn(
-          "w-full px-2.5 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-md text-on-surface transition-colors",
-          "focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary",
-          mono && "font-mono text-label-mono text-[12px]",
+          "w-full px-2.5 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-base md:text-body-md text-on-surface transition-colors",
+          "focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40",
+          mono && "font-mono md:text-label-mono",
           className
         )}
         {...props}
@@ -25,4 +25,3 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 );
 
 Select.displayName = "Select";
-

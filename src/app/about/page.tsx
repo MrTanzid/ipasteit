@@ -80,16 +80,17 @@ We built IPasteIt to restore the web scratchpad to what it was always meant to b
           heading: "3. Open Technology Architecture",
           body: `IPasteIt is powered by a modern, high-resilience full-stack architecture:
 • Frontend: Next.js 15 App Router, React 19, TypeScript, and Tailwind CSS.
-• Code Editor: CodeMirror 6 with tree-sitter grammars and syntax highlighting for 25+ programming languages.
+• Code Editor: CodeMirror 6 with syntax highlighting and token support across 21 programming languages.
 • Persistence: Supabase PostgreSQL with row-level security and atomic conditional transactions.
 • Caching & Edge: Edge-cached raw text streaming with global sub-50ms response times.`,
         },
         {
-          heading: "4. Infrastructure Operations & Contact",
-          body: `IPasteIt is operated by IPasteIt Systems Inc. We maintain an open status dashboard and 99.99% operational uptime. 
+          heading: "4. Operations & Transparent Contact",
+          body: `IPasteIt is an independent developer utility focused on speed, privacy, and transparent cryptography. You can inspect our security specifications at /security or test client-side encryption directly in your browser's Network tab.
 
 General Inquiries & Support: support@ipasteit.bond
-Headquarters: 548 Market St, Suite 49201, San Francisco, CA 94104`,
+Security Disclosures: security@ipasteit.bond
+Abuse Reports: abuse@ipasteit.bond`,
         },
       ]}
     />

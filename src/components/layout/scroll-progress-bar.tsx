@@ -1,23 +1,34 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 
 export function ScrollProgressBar() {
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId = 0;
+
+    const updateBar = () => {
+      rafId = 0;
+      const bar = barRef.current;
+      if (!bar) return;
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const currentProgress = (window.scrollY / totalHeight) * 100;
-        setProgress(Math.min(100, Math.max(0, currentProgress)));
-      } else {
-        setProgress(0);
+      const ratio = totalHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / totalHeight)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateBar);
       }
     };
 
+    updateBar();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
@@ -26,10 +37,10 @@ export function ScrollProgressBar() {
       className="fixed top-12 left-0 right-0 z-50 h-[2px] bg-transparent pointer-events-none"
     >
       <div
-        className="h-full bg-aurora transition-transform duration-75 ease-out origin-left shadow-[0_0_8px_rgba(0,229,153,0.6)]"
-        style={{ transform: `scaleX(${progress / 100})` }}
+        ref={barRef}
+        className="h-full bg-primary origin-left will-change-transform"
+        style={{ transform: "scaleX(0)" }}
       />
     </div>
   );
 }
-

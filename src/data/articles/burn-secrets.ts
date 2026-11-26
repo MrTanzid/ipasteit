@@ -15,13 +15,29 @@ export const BURN_SECRETS_ARTICLE: BlogArticle = {
     "ipasteit security",
   ],
   author: {
-    name: "Alex Dev",
-    handle: "@alexdev",
-    role: "Core Systems Engineer",
+    name: "IPasteIt Security",
+    handle: "@ipasteit",
+    role: "Security Engineering",
   },
-  publishedAt: "November 14, 2026",
+  publishedAt: "November 8, 2026",
+  updatedAt: "November 26, 2026",
+  isoDate: "2026-11-08T09:00:00Z",
   readingTime: "12 min read",
   featured: false,
+  keyTakeaways: [
+    {
+      title: "No Chat Persistence",
+      detail: "Keep one-time tokens and passwords out of permanent Slack, Teams, and email search histories.",
+    },
+    {
+      title: "Atomic Consumption",
+      detail: "Conditional database updates lock and consume unprotected burn pastes on the first successful read.",
+    },
+    {
+      title: "Layered Passphrases",
+      detail: "Combine burn-after-reading with browser AES-256-GCM encryption so failed guesses never burn the payload.",
+    },
+  ],
   faqs: [
     {
       question: "What happens if a malicious web scraper clicks my burn-after-reading link first?",

@@ -7,7 +7,7 @@
     --font-inter: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-jetbrains: 'JetBrains Mono', 'Fira Code', monospace;
 
-    /* 3-COLOR SYSTEM (LIGHT MODE): Ice White base, Obsidian Black text, Aurora Green accent */
+    /* LIGHT MODE: Ice White base, Obsidian Ink, Deep Emerald primary (>= 5.2:1 contrast) */
     --surface-root: #F4F7FB;
     --surface: #F8FAFD;
     --surface-container-low: #EBF1F7;
@@ -17,19 +17,19 @@
     --surface-container-highest: #CBD6E4;
 
     --on-surface: #080B10;
-    --on-surface-variant: #404E63;
-    --outline: #6C7D93;
+    --on-surface-variant: #3D4B5F;
+    --outline: #5B6C82;
     --outline-variant: #CBD7E4;
 
-    --primary: #008C5A;
-    --primary-container: #00E599;
-    --on-primary: #06090D;
-    --aurora: #00E599;
-    --aurora-glow: rgba(0, 229, 153, 0.15);
+    --primary: #007A4D;
+    --primary-container: #007A4D;
+    --on-primary: #FFFFFF;
+    --aurora: #007A4D;
+    --aurora-glow: rgba(0, 122, 77, 0.08);
   }
 
   .dark {
-    /* 3-COLOR SYSTEM (DARK MODE): Obsidian Black base, Ice White text, Aurora Green accent */
+    /* DARK MODE: Obsidian Black base, Ice White ink, Aurora Green accent */
     --surface-root: #06080C;
     --surface: #0A0D13;
     --surface-container-low: #0F141D;
@@ -39,19 +39,20 @@
     --surface-container-highest: #222E40;
 
     --on-surface: #F4F7FB;
-    --on-surface-variant: #96A6B8;
-    --outline: #5E7086;
+    --on-surface-variant: #9BAAB9;
+    --outline: #64778E;
     --outline-variant: #1E2736;
 
     --primary: #00E599;
     --primary-container: #00E599;
-    --on-primary: #06090D;
+    --on-primary: #06080C;
     --aurora: #00E599;
-    --aurora-glow: rgba(0, 229, 153, 0.22);
+    --aurora-glow: rgba(0, 229, 153, 0.12);
   }
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-block-start: 3.5rem;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -59,48 +60,34 @@
     background-color: var(--surface-root);
     color: var(--on-surface);
     font-family: var(--font-inter);
-    transition: background-color 0.15s ease, color 0.15s ease;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Touch scrolling smoothness */
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
+  }
+
   .smooth-scroll {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
   }
 
-  /* Modern Standard Scrollbars */
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--outline-variant) transparent;
   }
 
-  /* Legacy fallback for WebKit browsers */
-  @supports not (scrollbar-color: auto) {
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: var(--outline-variant);
-      border-radius: 9999px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--outline);
-    }
+  ::selection {
+    background-color: var(--primary);
+    color: var(--on-primary);
   }
 
-  ::selection {
-    background-color: #00E599 !important;
-    color: #06090D !important;
+  code, pre, .font-mono {
+    font-variant-ligatures: none;
   }
 }
 
@@ -110,6 +97,7 @@
   font-size: 13px !important;
   line-height: 22px !important;
   background-color: transparent !important;
+  font-variant-ligatures: none !important;
 }
 
 .cm-gutters {
@@ -121,33 +109,29 @@
 }
 
 .cm-activeLineGutter {
-  color: #00E599 !important;
+  color: var(--primary) !important;
   font-weight: 700 !important;
 }
 
 .cm-activeLine {
-  background-color: rgba(0, 229, 153, 0.08) !important;
+  background-color: var(--aurora-glow) !important;
 }
 
 .cm-cursor, .cm-dropCursor {
-  border-left-color: #00E599 !important;
+  border-left-color: var(--primary) !important;
   border-left-width: 2px !important;
 }
 
 .cm-placeholder {
   color: var(--outline) !important;
   font-style: normal !important;
-  opacity: 0.7 !important;
+  opacity: 0.85 !important;
 }
-
-/* ========================================================
-   Animation Physics System: 20 Ways to Beautiful Animations
-   ======================================================== */
 
 @keyframes popoverEntrance {
   0% {
     opacity: 0;
-    transform: scale(0.95) translateY(4px);
+    transform: scale(0.98) translateY(4px);
   }
   100% {
     opacity: 1;
@@ -155,66 +139,17 @@
   }
 }
 
-@keyframes confirmPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(0, 229, 153, 0.6);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(0, 229, 153, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(0, 229, 153, 0);
+@media (prefers-reduced-motion: no-preference) {
+  .animate-popover {
+    animation: popoverEntrance 150ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    transform-origin: center top;
   }
 }
 
-@keyframes rowCascade {
-  0% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Popover / Modal Entrance (starts at 0.95, 180ms ease-out) */
-.animate-popover {
-  animation: popoverEntrance 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  transform-origin: center top;
-}
-
-/* Pulse to confirm success (Aurora Green ripple) */
-.animate-confirm {
-  animation: confirmPulse 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Stagger list rows by 30ms using modern CSS sibling-index() */
-.stagger-row {
-  --stagger-step: 30ms;
-  animation: rowCascade 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(sibling-index() * var(--stagger-step));
-}
-
-@supports not (animation-delay: calc(sibling-index() * 1s)) {
-  .stagger-row:nth-child(1) { animation-delay: 30ms; }
-  .stagger-row:nth-child(2) { animation-delay: 60ms; }
-  .stagger-row:nth-child(3) { animation-delay: 90ms; }
-  .stagger-row:nth-child(4) { animation-delay: 120ms; }
-  .stagger-row:nth-child(5) { animation-delay: 150ms; }
-  .stagger-row:nth-child(6) { animation-delay: 180ms; }
-  .stagger-row:nth-child(7) { animation-delay: 210ms; }
-  .stagger-row:nth-child(8) { animation-delay: 240ms; }
-  .stagger-row:nth-child(9) { animation-delay: 270ms; }
-  .stagger-row:nth-child(10) { animation-delay: 300ms; }
-}
-
-/* Micro-blur crossfade for icons */
 .crossfade-icon {
-  transition: opacity 150ms ease-out, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 150ms ease-out, transform 150ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Accessibility: Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

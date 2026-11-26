@@ -15,13 +15,29 @@ export const SAFE_SNIPPETS_ARTICLE: BlogArticle = {
     "developer security hygiene",
   ],
   author: {
-    name: "Alex Dev",
-    handle: "@alexdev",
-    role: "Core Systems Engineer",
+    name: "IPasteIt Security",
+    handle: "@ipasteit",
+    role: "Security Engineering",
   },
-  publishedAt: "November 14, 2026",
+  publishedAt: "November 10, 2026",
+  updatedAt: "November 26, 2026",
+  isoDate: "2026-11-10T09:00:00Z",
   readingTime: "12 min read",
   featured: false,
+  keyTakeaways: [
+    {
+      title: "Scrub Before Sharing",
+      detail: "Use the built-in Scrub Secrets toolbar button or /tools/log-sanitizer to redact AWS keys, JWTs, and DB URLs.",
+    },
+    {
+      title: "High-Entropy Slugs",
+      detail: "Random alphanumeric slugs block brute-force URL enumeration against unlisted pastes.",
+    },
+    {
+      title: "Short TTL Defaults",
+      detail: "Pair unlisted visibility with 10-minute or 1-hour expirations so debugging logs don't outlive incidents.",
+    },
+  ],
   faqs: [
     {
       question: "Can search engines discover and index unlisted paste URLs?",
@@ -135,7 +151,7 @@ Never post code snippets with public visibility unless you are deliberately publ
 If you must transmit a temporary credential, such as an initial database password or a one-time API token, check the burn-after-reading setting. The snippet will self-destruct immediately after your colleague opens it, preventing the password from lingering in message archives.
 
 ### 4. Enable Client-Side Zero-Knowledge Encryption
-For sensitive code snippets, use platforms that support client-side encryption. IPasteIt derives a 256-bit AES-GCM key inside your browser memory using Argon2id. The host server stores only scrambled ciphertext and has zero ability to decrypt your snippet. You can review our full [zero-knowledge security architecture](https://ipasteit.bond/security) to see how this works.
+For sensitive code snippets, use platforms that support client-side encryption. IPasteIt derives a 256-bit AES-GCM key inside your browser memory using PBKDF2-SHA256 (310,000 iterations). The host server stores only scrambled \`IPASTE_E2EE_V1\` ciphertext and has zero ability to decrypt your snippet. You can review our full [zero-knowledge security architecture](https://ipasteit.bond/security) to see how this works.
 
 ### 5. Always Set Short Expiration Windows
 Set paste expiration timers based on urgency. If you are sharing a snippet for a live pairing session, set the expiration to one hour or one day rather than letting the paste remain active forever.

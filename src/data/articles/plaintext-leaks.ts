@@ -16,12 +16,28 @@ export const PLAINTEXT_LEAKS_ARTICLE: BlogArticle = {
     "client-side encryption",
   ],
   author: {
-    name: "Alex Dev",
-    handle: "@alexdev",
-    role: "Core Systems Engineer",
+    name: "IPasteIt Security",
+    handle: "@ipasteit",
+    role: "Security Engineering",
   },
-  publishedAt: "November 14, 2026",
+  publishedAt: "November 12, 2026",
+  updatedAt: "November 26, 2026",
+  isoDate: "2026-11-12T09:00:00Z",
   readingTime: "11 min read",
+  keyTakeaways: [
+    {
+      title: "Automated Scrapers",
+      detail: "Public paste feeds are polled continuously for AWS tokens, SSH keys, and database credentials.",
+    },
+    {
+      title: "Client-Side Encryption",
+      detail: "Browser AES-256-GCM encryption ensures servers only store ciphertext rather than plaintext secrets.",
+    },
+    {
+      title: "Ephemeral Lifetimes",
+      detail: "Strict expiration timers and burn-after-reading prevent forgotten snippets from becoming breaches.",
+    },
+  ],
   content: `## The Threat Model of Plaintext Paste Sites
 
 Sharing a quick configuration file or debugging snippet takes seconds. When a production server is down or a teammate needs immediate help, habit often overrides safety. Developers paste raw connection strings, API tokens, and private scripts into traditional online scrapbooks without thinking twice.
@@ -48,17 +64,15 @@ Legacy paste websites operate on an outdated trust model. You send raw text over
 
 You can inspect [modern pastebin alternatives](https://ipasteit.bond/alternatives/pastebin-alternative) to see how modern tools fix this flaw. Modern platforms adopt true [zero knowledge security architecture](https://ipasteit.bond/security) based on [NIST Special Publication 800-132 standards](https://csrc.nist.gov/publications/detail/sp/800-132/final). The server acts purely as an encrypted storage locker. Because the encryption keys are created and held only inside your browser memory, the host platform cannot read your data.
 
-## The Cryptography Behind Browser-Native Encryption and Argon2id
+## The Cryptography Behind Browser-Native Encryption and PBKDF2-SHA256
 
-True privacy requires reliable cryptographic standards. Modern secure pastebins rely on the [W3C Web Cryptography API](https://www.w3.org/TR/WebCryptoAPI/), which gives browsers native access to hardware-accelerated cryptographic functions. By using browser-native code, web applications avoid third-party JavaScript libraries that might contain tracking bugs or side-channel timing flaws.
+True privacy requires reliable cryptographic standards. Modern secure pastebins rely on the [W3C Web Cryptography API](https://www.w3.org/TR/WebCryptoAPI/), which gives browsers native access to hardware-accelerated cryptographic functions. By using browser-native code, web applications avoid unverified third-party JavaScript bundles that might introduce supply-chain risks or timing flaws.
 
-The process begins with key derivation. When you enter a secret passphrase, the browser should never use that password directly as an encryption key. Instead, the application passes your passphrase through a memory-hard derivation function. The [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) recommends Argon2id as the premier algorithm for password derivation.
-
-Specified in [RFC 9106 by the Internet Engineering Task Force](https://www.rfc-editor.org/rfc/rfc9106.html), Argon2id combines resistance against side-channel cache attacks with memory-hard execution. By requiring 64 megabytes of dedicated client memory and multiple calculation passes, Argon2id makes brute-force attacks economically impossible for specialized GPU cracking rigs.
+The process begins with key derivation. When you enter a secret passphrase, the browser must never use that password directly as an encryption key. Instead, the application stretches your passphrase with a salted key derivation function. Following [NIST SP 800-132](https://csrc.nist.gov/publications/detail/sp/800-132/final) and the [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), IPasteIt runs **PBKDF2-SHA256 at 310,000 iterations** natively inside browser WebCrypto—requiring zero external WASM downloads while deriving an AES key and a separate auth verifier.
 
 Once the 256-bit key is derived, the browser encrypts the code payload using AES-GCM (Galois/Counter Mode). As documented in the [Mozilla MDN Web Docs for SubtleCrypto](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/encrypt), AES-GCM provides authenticated encryption. It protects the confidentiality of your snippet while verifying that no intermediate party has tampered with the text.
 
-Every encryption operation generates a unique 12-byte initialization vector, or nonce. The browser combines the nonce, salt, ciphertext, and authentication tag into a single payload. You can read our detailed breakdown of [Argon2id and WebCrypto key derivation](https://ipasteit.bond/blog/zero-knowledge-paste-sharing-architecture) to inspect how this runs in WebAssembly.
+Every encryption operation generates a unique 12-byte initialization vector, or nonce. The browser combines the nonce, salt, ciphertext, and authentication tag into a single payload. You can read our detailed breakdown of [WebCrypto PBKDF2-SHA256 and AES-256-GCM key derivation](https://ipasteit.bond/blog/zero-knowledge-paste-sharing-architecture) to inspect how it works end to end.
 
 \`\`\`typescript
 // Client-side zero-knowledge encryption implementation

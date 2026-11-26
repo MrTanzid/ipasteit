@@ -2,26 +2,42 @@ import { BlogArticle } from "../types";
 
 export const ZERO_KNOWLEDGE_ARCHITECTURE_ARTICLE: BlogArticle = {
   slug: "zero-knowledge-paste-sharing-architecture",
-  title: "Building Zero-Knowledge Paste Sharing: Why Your Code Never Hits Our Servers Unencrypted",
+  title: "Building Zero-Knowledge Paste Sharing: Browser WebCrypto AES-256-GCM Architecture",
   excerpt:
-    "How we implemented client-side WebAssembly Argon2id key derivation and ephemeral AES-256-GCM chunked encryption directly in the browser, eliminating server-side decryption keys and verifiable telemetry.",
+    "How IPasteIt implements client-side PBKDF2-SHA256 (310,000 iterations) key derivation and AES-256-GCM authenticated encryption directly in browser memory before transmission.",
   category: "Cryptography & Security",
   keywords: [
     "zero knowledge pastebin",
     "client-side encryption",
-    "argon2id webassembly",
+    "pbkdf2 webcrypto",
     "aes-256-gcm webcrypto",
     "secure code sharing",
     "cryptographic pastebin architecture",
   ],
   author: {
-    name: "Alex Dev",
-    handle: "@alexdev",
-    role: "Core Systems Engineer",
+    name: "IPasteIt Engineering",
+    handle: "@ipasteit",
+    role: "Core Systems Team",
   },
-  publishedAt: "November 14, 2026",
+  publishedAt: "November 15, 2026",
+  updatedAt: "November 26, 2026",
+  isoDate: "2026-11-15T09:00:00Z",
   readingTime: "12 min read",
   featured: false,
+  keyTakeaways: [
+    {
+      title: "PBKDF2-SHA256 (310k)",
+      detail: "Native WebCrypto derives independent 256-bit encryption and auth-verifier keys inside browser memory.",
+    },
+    {
+      title: "Fresh 12-Byte IV",
+      detail: "Every paste generates a new CSPRNG salt and initialization vector to prevent AES-GCM nonce reuse.",
+    },
+    {
+      title: "Verifiable Ciphertext",
+      detail: "Inspect POST /api/pastes in DevTools Network tab to confirm only IPASTE_E2EE_V1 ciphertext leaves the browser.",
+    },
+  ],
   faqs: [
     {
       question: "What does zero-knowledge encryption mean for an online pastebin?",
@@ -29,9 +45,9 @@ export const ZERO_KNOWLEDGE_ARCHITECTURE_ARTICLE: BlogArticle = {
         "Zero-knowledge encryption means the hosting platform has zero ability to decrypt or view your stored code. The encryption key is derived and held only inside your local browser memory, ensuring that the server stores only opaque ciphertext.",
     },
     {
-      question: "Why does IPasteIt use Argon2id instead of standard PBKDF2 for password hashing?",
+      question: "Why does IPasteIt use 310,000 iterations of PBKDF2-SHA256 in WebCrypto?",
       answer:
-        "Argon2id is a memory-hard key derivation function that resists GPU and ASIC cracking rigs. By requiring 64 megabytes of dedicated RAM per derivation, Argon2id makes brute-force password cracking economically impossible.",
+        "Native WebCrypto PBKDF2-SHA256 at 310,000 iterations meets OWASP 2023+ key-stretching guidance while running natively in every modern browser with zero external third-party WASM dependencies.",
     },
     {
       question: "Where is the decryption key stored when I share a link?",
@@ -71,10 +87,10 @@ To build a reliable zero-knowledge application, the cryptographic pipeline must 
 
 IPasteIt implements an authenticated encryption workflow based on [NIST SP 800-132 recommendations](https://csrc.nist.gov/publications/detail/sp/800-132/final) and the [W3C Web Cryptography standard](https://www.w3.org/TR/WebCryptoAPI/):
 
-1. **Entropy Generation:** When you open the editor, your browser calls \`window.crypto.getRandomValues\` to generate a cryptographically strong 16-byte salt and a 12-byte initialization vector (nonce).
-2. **Key Derivation via Argon2id:** If you provide a secret passphrase, the browser derives a 256-bit symmetric key using memory-hard Argon2id parameters compiled to WebAssembly.
-3. **Authenticated Encryption:** The payload is encrypted using AES-256-GCM (Galois/Counter Mode). This mode outputs both ciphertext and a 16-byte authentication tag that detects data tampering.
-4. **Ciphertext Transmission:** The browser packages the salt, initialization vector, and ciphertext into a JSON structure and dispatches it to the server. The secret passphrase is wiped from browser memory immediately.
+1. **Entropy Generation:** When you encrypt a paste, your browser calls \`window.crypto.getRandomValues\` to generate two cryptographically strong 16-byte salts (one for key derivation, one for the auth verifier) and a 12-byte initialization vector (IV).
+2. **Key Derivation via PBKDF2-SHA256:** Using the native W3C WebCrypto API (\`crypto.subtle\`), the browser derives a 256-bit AES-GCM key and an independent 256-bit auth verifier over 310,000 iterations.
+3. **Authenticated Encryption:** The payload is encrypted using AES-256-GCM (Galois/Counter Mode). This mode outputs both ciphertext and a 128-bit authentication tag that detects tampering.
+4. **Ciphertext Transmission:** The browser packages the \`IPASTE_E2EE_V1\` JSON envelope (salts, IV, iteration count, and ciphertext) and sends only the ciphertext and verifier to \`/api/pastes\`. Plaintext passphrases and code never leave the browser.
 
 ## Why Nonce Uniqueness Is Crucial in Galois/Counter Mode
 
@@ -83,20 +99,27 @@ In AES-GCM encryption, reusing an initialization vector (nonce) with the same cr
 To eliminate the risk of nonce reuse, IPasteIt enforces strict single-use parameters. Every encryption call generates a brand new 12-byte cryptographically secure pseudorandom initialization vector directly from the hardware entropy pool. Even if you paste the exact same code snippet five times consecutively using the identical passphrase, the resulting ciphertext and authentication tag will be completely different each time. This non-deterministic property prevents pattern matching and correlation attacks across stored database records.
 
 \`\`\`typescript
-import { WebCryptoProvider } from "@ipasteit/core-crypto";
-
+// Native WebCrypto AES-256-GCM + PBKDF2-SHA256 (310,000 iterations)
 export async function sealPayload(rawCode: string, passphrase: string) {
   const salt = window.crypto.getRandomValues(new Uint8Array(16));
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
-  
-  // Memory-hard Argon2id key derivation in WebAssembly
-  const derivedKey = await deriveArgon2idKey(passphrase, salt, {
-    memoryCost: 65536, // 64 MB dedicated RAM
-    timeCost: 3,       // 3 calculation passes
-    parallelism: 4,    // 4 CPU threads
-  });
 
-  // Native hardware-accelerated AES-GCM encryption
+  const baseKey = await window.crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(passphrase),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+
+  const derivedKey = await window.crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt"]
+  );
+
   const ciphertext = await window.crypto.subtle.encrypt(
     { name: "AES-GCM", iv },
     derivedKey,
@@ -107,15 +130,11 @@ export async function sealPayload(rawCode: string, passphrase: string) {
 }
 \`\`\`
 
-## Why We Replaced PBKDF2 with WebAssembly Argon2id
+## Why Native WebCrypto PBKDF2-SHA256 + Separate Auth Verifiers Matter
 
-Many legacy encrypted web tools rely on PBKDF2 (Password-Based Key Derivation Function 2) for key derivation because it is built into the standard browser WebCrypto API. While PBKDF2 was secure a decade ago, it requires negligible memory to calculate.
+Many web paste apps either send plaintext passwords to the server or ship bulky third-party JavaScript crypto bundles. Relying on the browser's built-in \`window.crypto.subtle\` eliminates external cryptographic supply-chain risk while executing key stretching in native C++/Rust browser internals.
 
-Modern cybercriminals utilize specialized graphics processing units (GPUs) and application-specific integrated circuits (ASICs) that can compute hundreds of billions of PBKDF2 hashes per second. If an attacker intercepts an encrypted paste protected by a short passphrase, they can crack the PBKDF2 key in minutes.
-
-To defeat hardware-accelerated cracking rigs, IPasteIt uses [Argon2id as defined in RFC 9106](https://www.rfc-editor.org/rfc/rfc9106.html). Argon2id is the winner of the Password Hashing Competition. It is a memory-hard algorithm that requires 64 megabytes of dedicated RAM for every derivation attempt. 
-
-Because GPUs possess limited cache memory per execution core, requiring 64 megabytes of RAM makes parallel brute-force cracking economically impossible. We compile the reference C implementation of Argon2id directly to WebAssembly (Wasm), allowing modern desktop and mobile browsers to derive keys in under 300 milliseconds while blocking specialized cracking clusters.
+Following the [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [NIST SP 800-132](https://csrc.nist.gov/publications/detail/sp/800-132/final), IPasteIt executes **310,000 iterations of PBKDF2-SHA256** with two independent 16-byte salts: one salt derives the AES-256-GCM encryption key (which never leaves the browser), and the second salt derives an authentication verifier that the server hashes with salted \`scrypt\` to enforce rate-limited unlock attempts without ever seeing the passphrase.
 
 ## How Does URL Hash Fragment Key Exchange Protect Unauthenticated Recipients?
 

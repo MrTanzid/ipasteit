@@ -8,18 +8,33 @@ import { queryPublicPastes, ExploreResult } from "@/data/explore";
 import { SUPPORTED_LANGUAGES } from "@/lib/languages";
 import { formatDateRel, formatBytes } from "@/lib/utils";
 
-export function ExploreScreen() {
-  const [query, setQuery] = useState("");
-  const [language, setLanguage] = useState("all");
-  const [sort, setSort] = useState<"recent" | "views" | "forks" | "size">("recent");
-  const [page, setPage] = useState(1);
-  const [result, setResult] = useState<ExploreResult>({
-    pastes: [],
-    total: 0,
-    page: 1,
-    totalPages: 1,
-  });
+export interface ExploreScreenProps {
+  initialResult?: ExploreResult;
+  initialQuery?: string;
+  initialLanguage?: string;
+  initialSort?: "recent" | "views" | "forks" | "size";
+}
+
+export function ExploreScreen({
+  initialResult,
+  initialQuery = "",
+  initialLanguage = "all",
+  initialSort = "recent",
+}: ExploreScreenProps = {}) {
+  const [query, setQuery] = useState(initialQuery);
+  const [language, setLanguage] = useState(initialLanguage);
+  const [sort, setSort] = useState<"recent" | "views" | "forks" | "size">(initialSort);
+  const [page, setPage] = useState(initialResult?.page || 1);
+  const [result, setResult] = useState<ExploreResult>(
+    initialResult || {
+      pastes: [],
+      total: 0,
+      page: 1,
+      totalPages: 1,
+    }
+  );
   const [loading, setLoading] = useState(false);
+  const isFirstRender = React.useRef(Boolean(initialResult));
 
   const fetchPastes = async () => {
     setLoading(true);
@@ -35,6 +50,19 @@ export function ExploreScreen() {
   };
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("focus") === "1") {
+        document.getElementById("explore-search-input")?.focus();
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
     fetchPastes();
   }, [query, language, sort, page]);
 
@@ -61,30 +89,36 @@ export function ExploreScreen() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-space-sm">
             {/* Search Input */}
             <div className="md:col-span-6 relative">
+              <label htmlFor="explore-search-input" className="sr-only">
+                Filter public pastes
+              </label>
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-outline">
                 <Search className="w-4 h-4" />
               </span>
               <input
+                id="explore-search-input"
                 type="text"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Filter by title, author, slug, or keyword... (/)"
-                className="w-full pl-9 pr-8 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary"
+                placeholder="Filter by title, slug, or keyword... (/)"
+                className="w-full pl-9 pr-8 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-base md:text-body-md text-on-surface placeholder:text-outline focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
               />
             </div>
 
             {/* Language Selector */}
             <div className="md:col-span-3">
+              <label htmlFor="explore-language-select" className="sr-only">Filter by language</label>
               <select
+                id="explore-language-select"
                 value={language}
                 onChange={(e) => {
                   setLanguage(e.target.value);
                   setPage(1);
                 }}
-                className="w-full px-2.5 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                className="w-full px-2.5 py-1.5 min-h-[44px] md:min-h-[36px] bg-surface-container-lowest border border-outline-variant rounded text-base md:text-body-sm text-on-surface focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <option value="all">All Languages</option>
                 {SUPPORTED_LANGUAGES.map((l) => (
@@ -97,13 +131,15 @@ export function ExploreScreen() {
 
             {/* Sort Select */}
             <div className="md:col-span-3">
+              <label htmlFor="explore-sort-select" className="sr-only">Sort public pastes</label>
               <select
+                id="explore-sort-select"
                 value={sort}
                 onChange={(e) => {
                   setSort(e.target.value as any);
                   setPage(1);
                 }}
-                className="w-full px-2.5 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                className="w-full px-2.5 py-1.5 min-h-[44px] md:min-h-[36px] bg-surface-container-lowest border border-outline-variant rounded text-base md:text-body-sm text-on-surface focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <option value="recent">Sort: Most Recent</option>
                 <option value="views">Sort: Most Viewed</option>
@@ -187,7 +223,7 @@ export function ExploreScreen() {
               </thead>
               <tbody className="divide-y divide-outline-variant">
                 {result.pastes.map((p) => (
-                  <tr key={p.slug} className="hover:bg-surface-container-low transition-colors stagger-row">
+                  <tr key={p.slug} className="hover:bg-surface-container-low transition-colors">
                     <td className="py-2.5 px-space-md font-medium text-on-surface flex items-center gap-1.5 font-sans">
                       <FileText className="w-3.5 h-3.5 text-outline shrink-0" />
                       <Link href={`/p/${p.slug}`} rel="ugc nofollow" className="hover:text-primary hover:underline">
@@ -226,12 +262,13 @@ export function ExploreScreen() {
             <span className="text-outline font-mono text-[11px]">
               Page {result.page} of {result.totalPages} ({result.total} total)
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="p-1 rounded border border-outline-variant disabled:opacity-40 hover:bg-surface-container"
+                aria-label="Previous page"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded border border-outline-variant disabled:opacity-40 hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -239,7 +276,8 @@ export function ExploreScreen() {
                 type="button"
                 disabled={page >= result.totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="p-1 rounded border border-outline-variant disabled:opacity-40 hover:bg-surface-container"
+                aria-label="Next page"
+                className="min-w-[44px] min-h-[44px] sm:min-w-[34px] sm:min-h-[34px] flex items-center justify-center rounded border border-outline-variant disabled:opacity-40 hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

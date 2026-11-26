@@ -11,9 +11,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       <input
         ref={ref}
         className={cn(
-          "w-full px-3 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-body-md text-on-surface placeholder:text-outline-variant transition-colors",
-          "focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary",
-          mono && "font-mono text-code-md",
+          "w-full px-3 py-1.5 bg-surface-container-lowest border border-outline-variant rounded text-base md:text-body-md text-on-surface placeholder:text-outline transition-colors",
+          "focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40",
+          mono && "font-mono md:text-code-md",
           className
         )}
         {...props}
@@ -23,4 +23,3 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 );
 
 Input.displayName = "Input";
-

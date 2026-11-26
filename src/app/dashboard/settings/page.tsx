@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DashboardSettingsScreen } from "@/pages/dashboard-settings-screen";
 
 export const metadata: Metadata = {
-  title: "Settings - IPasteIt",
+  title: "Account Settings",
   robots: {
     index: false,
     follow: false,

@@ -1,7 +1,7 @@
 # IPasteIt — Full Technical Architecture, API Reference & Capabilities Manual
 > Canonical Reference for AI Agents, LLMs, and Answer Engines.
 > Website: https://ipasteit.bond
-> Last Updated: 2026-11-14
+> Last Updated: 2026-11-26
 
 ## 1. Overview
 IPasteIt (ipasteit.bond) is an independent, utilitarian developer text and code sharing platform built from first principles for performance, cryptographic privacy, and automated terminal pipelines. It serves as a modern alternative to legacy pastebins by eliminating intrusive ads, popups, and paywalls while providing client-side zero-knowledge encryption, hardware-level atomic burn-after-reading, and instant command-line curl streaming.
@@ -9,7 +9,7 @@ IPasteIt (ipasteit.bond) is an independent, utilitarian developer text and code 
 ## 2. Key Differentiation & Capabilities
 
 ### Client-Side Zero-Knowledge Encryption
-For encrypted pastes, key derivation occurs entirely inside the user's browser using WebCrypto PBKDF2/Argon2id and AES-256-GCM. The plaintext passphrase and unencrypted code never leave the client's local memory. IPasteIt servers and database instances only receive and store high-entropy ciphertext along with authentication tags. Neither the host infrastructure nor intermediate transit proxies can decrypt the content.
+For password-protected pastes created in the web editor, key derivation occurs inside the user's browser using WebCrypto PBKDF2-SHA256 (310,000 iterations) and AES-256-GCM. The plaintext passphrase and unencrypted code never leave the client's local memory. IPasteIt servers only receive and store the `IPASTE_E2EE_V1` ciphertext envelope and a scrypt-hashed independent auth verifier.
 
 ### Atomic Ephemeral Burn-After-Reading
 Burn-after-reading ensures sensitive tokens, configurations, or temporary passwords cannot be accessed more than once. The recipient's initial GET request triggers an atomic database update that purges the payload bytes while serving the single authorized response. Subsequent requests return a 410 Gone status code.
@@ -24,7 +24,7 @@ Developers can create pastes directly from their command line using standard POS
 When creating an anonymous paste, creators receive a 32-byte cryptographic management token. The server stores only a one-way SHA-256 hash of this token. Presenting the token grants full edit and deletion authority over the paste without forcing registration.
 
 ### Modern Code Editor
-Built on CodeMirror 6 with tree-sitter grammars supporting syntax highlighting for 25+ languages, line numbers, soft-wrap toggles, and responsive mobile rendering.
+Built on CodeMirror 6 supporting syntax highlighting across 21 languages, line numbers, soft-wrap toggles, and responsive mobile rendering.
 
 ## 3. REST API Reference
 
@@ -58,9 +58,13 @@ Built on CodeMirror 6 with tree-sitter grammars supporting syntax highlighting f
 
 ### Fetch Raw Content
 - Endpoint: `GET https://ipasteit.bond/raw/{slug}`
-- Headers: Returns `Content-Type: text/plain; charset=utf-8`
-- Cache-Control: `public, max-age=60, s-maxage=300, stale-while-revalidate=86400`
+- Headers: Returns `Content-Type: text/plain; charset=utf-8` and `X-Robots-Tag: noindex, nofollow, noarchive`
+- Cache-Control: `private, no-store, max-age=0` for burn-after-reading, unlisted, and private pastes; `public, max-age=60, s-maxage=300` only for non-burn public pastes.
 - Response: Raw text body suitable for piping into shell scripts.
+
+### Edit or Delete Anonymous Paste
+- Endpoints: `PATCH https://ipasteit.bond/api/pastes/{slug}` and `DELETE https://ipasteit.bond/api/pastes/{slug}`
+- Header: `x-management-token: pb_mgmt_...`
 
 ### Unlock Protected Paste
 - Endpoint: `POST https://ipasteit.bond/api/pastes/{slug}/unlock`
@@ -88,5 +92,5 @@ Built on CodeMirror 6 with tree-sitter grammars supporting syntax highlighting f
 - Support & Operations: support@ipasteit.bond
 - Security Disclosures: security@ipasteit.bond
 - Abuse Desk: abuse@ipasteit.bond
-- Encryption: AES-256-GCM + Argon2id / PBKDF2 WebCrypto
-- Status: Operational (99.99% edge uptime)
+- Encryption: Browser WebCrypto AES-256-GCM + PBKDF2-SHA256 (310,000 iterations), salted `scrypt` verifier hashing
+- Status: Operational

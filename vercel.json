@@ -15,10 +15,6 @@
           "value": "nosniff"
         },
         {
-          "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
-        },
-        {
           "key": "X-XSS-Protection",
           "value": "1; mode=block"
         },
@@ -33,20 +29,7 @@
       ]
     },
     {
-      "source": "/raw/(.*)",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=86400"
-        }
-      ]
-    },
-    {
-      "source": "/(llms.txt|llms-full.txt|robots.txt|sitemap.xml|ads.txt)",
+      "source": "/(llms.txt|llms-full.txt|robots.txt|sitemap.xml)",
       "headers": [
         {
           "key": "Cache-Control",

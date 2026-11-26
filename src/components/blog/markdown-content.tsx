@@ -28,7 +28,7 @@ export function MarkdownContent({ content, isUgc = false }: MarkdownContentProps
   const parts = content.split(/(```[\s\S]*?```)/g);
 
   return (
-    <div className="space-y-6 text-on-surface-variant font-sans text-[15px] sm:text-base leading-relaxed break-words">
+    <div className="space-y-6 max-w-[68ch] text-on-surface-variant font-sans text-base leading-[1.65] break-words">
       {parts.map((part, index) => {
         // Handle Code Blocks
         if (part.startsWith("```") && part.endsWith("```")) {
@@ -143,7 +143,7 @@ export function MarkdownContent({ content, isUgc = false }: MarkdownContentProps
               <h2
                 key={`h2-${i}`}
                 id={id}
-                className="text-xl sm:text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight pt-5 pb-2 border-b border-outline-variant/60 scroll-mt-20 sm:scroll-mt-24"
+                className="text-xl sm:text-2xl font-bold text-on-surface tracking-tight leading-[1.25] text-balance pt-6 pb-2 border-b border-outline-variant/60 scroll-mt-16"
               >
                 {title}
               </h2>
@@ -160,7 +160,7 @@ export function MarkdownContent({ content, isUgc = false }: MarkdownContentProps
               <h3
                 key={`h3-${i}`}
                 id={id}
-                className="text-lg sm:text-xl font-bold text-on-surface tracking-tight pt-3.5 scroll-mt-20 sm:scroll-mt-24"
+                className="text-lg sm:text-xl font-semibold text-on-surface tracking-tight leading-[1.3] text-balance pt-4 scroll-mt-16"
               >
                 {title}
               </h3>
@@ -169,13 +169,13 @@ export function MarkdownContent({ content, isUgc = false }: MarkdownContentProps
             continue;
           }
 
-          // Blockquotes
+          // Blockquotes (Full subtle border rather than one-sided accent bar)
           if (trimmed.startsWith("> ")) {
             const quote = trimmed.replace("> ", "").trim();
             renderedElements.push(
               <blockquote
                 key={`quote-${i}`}
-                className="border-l-4 border-primary pl-4 py-2 my-4 text-on-surface-variant italic bg-surface-container-low/40 rounded-r"
+                className="border border-outline-variant px-4 py-3 my-4 text-on-surface-variant bg-surface-container-low rounded-md"
               >
                 {renderFormattedText(quote, isUgc)}
               </blockquote>
@@ -220,7 +220,7 @@ export function MarkdownContent({ content, isUgc = false }: MarkdownContentProps
 
           // Regular paragraph
           renderedElements.push(
-            <p key={`p-${i}`} className="text-on-surface leading-relaxed text-[15px] sm:text-base">
+            <p key={`p-${i}`} className="text-on-surface leading-[1.65] text-base text-pretty">
               {renderFormattedText(trimmed, isUgc)}
             </p>
           );
