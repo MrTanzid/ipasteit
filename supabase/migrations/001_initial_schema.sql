@@ -89,13 +89,16 @@ ALTER TABLE public.paste_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
 
 -- Profiles: Anyone can view display name/avatar; users can update own profile (except role)
+DROP POLICY IF EXISTS "Public profiles are viewable by everyone" ON public.profiles;
 CREATE POLICY "Public profiles are viewable by everyone" ON public.profiles
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
 CREATE POLICY "Users can update own profile" ON public.profiles
   FOR UPDATE USING (auth.uid() = id);
 
 -- Pastes: Public or unlisted active pastes can be selected; users can select own private pastes
+DROP POLICY IF EXISTS "View active public/unlisted pastes" ON public.pastes;
 CREATE POLICY "View active public/unlisted pastes" ON public.pastes
   FOR SELECT USING (
     status = 'active' AND (
@@ -105,16 +108,19 @@ CREATE POLICY "View active public/unlisted pastes" ON public.pastes
   );
 
 -- Pastes: Anyone can insert pastes (anonymous or authenticated)
+DROP POLICY IF EXISTS "Anyone can create pastes" ON public.pastes;
 CREATE POLICY "Anyone can create pastes" ON public.pastes
   FOR INSERT WITH CHECK (
     user_id IS NULL OR auth.uid() = user_id
   );
 
 -- Pastes: Creators can update own pastes
+DROP POLICY IF EXISTS "Users can update own pastes" ON public.pastes;
 CREATE POLICY "Users can update own pastes" ON public.pastes
   FOR UPDATE USING (auth.uid() = user_id);
 
 -- Admin Audit Logs: Admins only
+DROP POLICY IF EXISTS "Admins can view audit logs" ON public.admin_audit_logs;
 CREATE POLICY "Admins can view audit logs" ON public.admin_audit_logs
   FOR SELECT USING (
     EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
