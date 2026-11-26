@@ -10,8 +10,8 @@ function getConfiguredAdminEmails(): string[] {
 }
 
 /**
- * Verifies the Bearer Supabase access token from an incoming API request
- * and resolves the caller's role from `public.profiles` or `ADMIN_EMAILS`.
+ * Verifies the Bearer Supabase access token from an incoming API request,
+ * ensures a matching `public.profiles` record exists, and resolves role via DB or `ADMIN_EMAILS`.
  */
 export async function getAuthenticatedUser(req: NextRequest): Promise<UserProfile | null> {
   const authHeader = req.headers.get("authorization");
@@ -40,16 +40,32 @@ export async function getAuthenticatedUser(req: NextRequest): Promise<UserProfil
       .maybeSingle();
 
     const adminEmails = getConfiguredAdminEmails();
-    const isAdmin =
-      profile?.role === "admin" ||
-      (email ? adminEmails.includes(email.toLowerCase()) : false);
+    const isEmailAdmin = Boolean(email && adminEmails.includes(email.toLowerCase()));
+    const isAdmin = profile?.role === "admin" || isEmailAdmin;
+    const displayName =
+      profile?.display_name ||
+      (email ? email.split("@")[0] : `user-${authUser.id.slice(0, 6)}`);
+
+    // Keep public.profiles synced so pastes.user_id and admin_audit_logs foreign keys never fail
+    if (!profile || (isEmailAdmin && profile.role !== "admin")) {
+      try {
+        await supabase.from("profiles").upsert(
+          {
+            id: authUser.id,
+            display_name: displayName,
+            role: isAdmin ? "admin" : "user",
+          },
+          { onConflict: "id" }
+        );
+      } catch {
+        // Ignore if table not yet migrated
+      }
+    }
 
     return {
       id: authUser.id,
       email,
-      displayName:
-        profile?.display_name ||
-        (email ? email.split("@")[0] : `user-${authUser.id.slice(0, 6)}`),
+      displayName,
       avatarUrl: profile?.avatar_url || undefined,
       role: isAdmin ? "admin" : "user",
       createdAt: profile?.created_at || authUser.created_at || new Date().toISOString(),

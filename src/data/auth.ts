@@ -21,8 +21,23 @@ async function resolveProfile(
   supabase: NonNullable<ReturnType<typeof getBrowserSupabase>>,
   userId: string,
   email: string,
+  accessToken?: string,
   createdAt?: string
 ): Promise<UserProfile> {
+  if (accessToken) {
+    try {
+      const res = await fetch("/api/auth/me", {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.user) return data.user as UserProfile;
+      }
+    } catch {
+      // Fall back to direct profile query below
+    }
+  }
+
   const { data: profile } = await supabase
     .from("profiles")
     .select("display_name, avatar_url, role, created_at")
@@ -55,12 +70,17 @@ export async function getCurrentUser(): Promise<UserProfile | null> {
   if (!supabase) return null;
 
   try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) return null;
+
     const { data, error } = await supabase.auth.getUser();
     if (error || !data?.user) return null;
     return await resolveProfile(
       supabase,
       data.user.id,
       data.user.email || "",
+      token,
       data.user.created_at
     );
   } catch {
@@ -83,6 +103,7 @@ export async function loginUser(email: string, password: string): Promise<UserPr
     supabase,
     data.user.id,
     data.user.email || email,
+    data.session?.access_token,
     data.user.created_at
   );
 }
@@ -109,6 +130,7 @@ export async function registerUser(
     supabase,
     data.user.id,
     data.user.email || email,
+    data.session.access_token,
     data.user.created_at
   );
   return { user, requiresEmailConfirmation: false };
